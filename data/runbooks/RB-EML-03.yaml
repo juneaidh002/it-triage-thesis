@@ -19,8 +19,9 @@ escalate_if:
 auto_resolvable: true
 verification:
   status: unverified
-  checked_against: []
-  notes: Drafted from general IT knowledge. Not yet checked against public documentation.
+  checked_against:
+  - 'Microsoft Learn (admin-level, not matching steps): Cannot receive requests of tentative meeting or responses | https://learn.microsoft.com/en-us/outlook/troubleshoot/calendaring/cannot-receive-requests-of-tentative-meeting-or-responses'
+  notes: Searched 2026-11-26. The only official page found is administrator-level (receive-folder and rule-message causes). It does not cover the user steps here (right calendar, force sync, junk folder, delegate). The runbook stays unverified; its steps are general practice. It does support escalating when invites never arrive.
 aliases:
 - meeting invite not showing
 - calendar not updating

@@ -1,0 +1,206 @@
+# Code guide
+
+A short map of every Python file under `src/`. Run all commands from the project root.
+Every file also has a longer top-of-file docstring with the same information and an example output.
+
+## How the pipeline fits together
+
+1. **Runbooks.** `data/runbooks/*.yaml` hold the official fix steps, one file per IT problem
+   (40 in total). They are the source of truth. `add_aliases.py` can add everyday phrasings to them.
+2. **Tickets.** `generate_tickets.py` plans tickets from the runbooks (the labels come from the plan)
+   and has an LLM write only the text. `validate_tickets.py` and `audit_fit.py` check each batch.
+   `build_dataset.py` merges and cleans the batches. `make_review_sheet.py` and `apply_review.py`
+   turn the human review into `final_v2`. `import_gold.py` brings in the hand-written gold set.
+3. **Retrieval.** `chunking.py` cuts each runbook into three chunks. `build_index.py` saves them
+   (plus embedding vectors). `retriever.py` searches them with BM25, TF-IDF, dense or hybrid (RRF)
+   search. `evaluate_retrieval.py` measures Recall@k before any LLM is used.
+4. **Agent.** For each ticket, `agent.py` redacts personal data and screens for injection
+   (`guardrails.py`), then retrieves runbooks. It asks the LLM for a decision and draft (call 1)
+   and asks again for an evidence check (call 2), using `prompts.py`. `run_agent.py` runs it over a split
+   and saves the raw records. All LLM calls go through `src/common/llm.py`, which caches them.
+5. **Evaluation.** `evaluate_agent.py` applies the five conditions in `conditions.py` (c1 plain
+   RAG ... c5 the model's own decision) to the same saved records. It reports coverage, errors and
+   the risk-coverage sweep, and tunes thresholds on dev only. Tool calls are checked against each
+   runbook's allow-list by `tools.py`.
+
+## src/common
+
+**`__init__.py`**: Package marker so other scripts can `import common.llm`. It holds no code and is not run.
+
+**`llm.py`**: The single entry point for LLM calls. Scripts ask for a role (generation, agent,
+judge), and the file looks up the provider and model in `configs/models.yaml`. Every real call
+is cached in `experiments/llm_cache/` with its token count and latency, and real calls are
+counted per day in `experiments/usage_<date>.json`. API keys come from `.env`.
+Run: `python src/common/llm.py --check` (prints the role table; makes no API calls).
+
+**`patch_llm_limits.py`**: One-off helper that adds the rate-limit and daily-budget guards to an
+older `llm.py`. It reads and writes `src/common/llm.py` and keeps a `.bak` copy. The current code is
+already patched, so it prints "Nothing to do".
+Run: `python src/common/patch_llm_limits.py`.
+
+**`sample.py`**: A scratch test of another provider's API (Sarvam AI) through the `openai` client. It
+reads `SARVAM_API_KEY` from `.env`. Nothing in the project imports it and the thesis does not use it.
+
+## src/generation
+
+**`ticket_rules.py`**: Shared constants and rules: the allowed actions, the escalation reasons,
+the banned urgency words, the priority table and the multi-user check. It reads and writes nothing. It is imported by
+the generation and validation scripts.
+
+**`generate_tickets.py`**: Builds synthetic tickets. A seeded plan picks the scenario, runbook,
+style and impact for each ticket, and the "generation" LLM writes only the subject and body.
+It reads `configs/ticket_generation.yaml`, `configs/models.yaml` and `data/runbooks/`. It writes
+`data/tickets/synthetic/tickets_seed<S>_n<N>_input.jsonl` (for the agent) and `..._labels.jsonl` (the answer key).
+Run: `python src/generation/generate_tickets.py --n 20 --seed 1 --dry-run` (no cost), then without `--dry-run`.
+
+**`validate_tickets.py`**: Automatic quality gate for one ticket set. It checks that the input
+file has no leaking fields, that labels agree with the runbooks and the priority table, and that there are no
+urgency words. It also flags near-duplicates and text copied from runbooks. It reads `<base>_input/_labels.jsonl`
+and prints ERRORs and WARNINGs; the exit code is 1 on any ERROR.
+Run: `python src/generation/validate_tickets.py data/tickets/synthetic/tickets_seed1_n20`.
+
+**`audit_fit.py`**: Blind check of each ticket. An LLM sees only the ticket text and picks a
+runbook (or "none" / "unclear"). Its answer is compared with the label. For ask_info tickets it
+also checks that the follow-up reply leads to the target runbook. It reads the batch and the runbooks
+and writes `<base>_fit.jsonl`.
+Run: `python src/generation/audit_fit.py data/tickets/synthetic/tickets_seed1_n20 --role judge`.
+
+**`build_dataset.py`**: Merges several batches into one dataset. It drops near-duplicates and
+tickets that failed the audit, and can re-split dev/test stratified by action and scenario. It reads each
+batch's `_input`, `_labels` and `_fit` files. It writes `<out>_input.jsonl`, `<out>_labels.jsonl`
+and `<out>_rejected.jsonl` (with reasons).
+Run: `python src/generation/build_dataset.py <batch bases...> --out data/tickets/synthetic/final_v1 --resplit`.
+
+**`make_review_sheet.py`**: Builds a CSV of tickets for manual review: all rejected tickets, all
+ask_info tickets, flagged tickets and a fair random sample. Later it summarises the filled-in
+verdicts, including the error rate with a 95% Wilson interval. It reads the dataset files and
+writes the CSV given by `--out`.
+Run: `python src/generation/make_review_sheet.py --base data/tickets/synthetic/final_v1 --out data/audits/review_final_v1.csv`,
+then `--summary data/audits/review_final_v1.csv`.
+
+**`apply_review.py`**: Turns the second human review into `final_v2`. It reinstates audit
+rejections, applies the relabel decisions listed in the file, widens `acceptable_actions` for
+borderline tickets, renames `out_of_policy` to `needs_approval` and re-splits. It reads `final_v1`
+(and optionally the review workbook and `_fit` files). It writes `final_v2_input/_labels.jsonl` and
+`final_v2_changes.csv`. `final_v1` is never modified.
+Run: `python src/generation/apply_review.py --base data/tickets/synthetic/final_v1 --out data/tickets/synthetic/final_v2`.
+
+**`merge_v4.py`**: Builds `final_v4`. It takes the frozen `final_v3` first, then the new batches
+(seeds 13 and 14). It drops tickets that the blind fit audit rejected and near-duplicates, replaces
+banned words, and gives the new tickets a stratified dev/test split. v3 tickets keep their split. It
+reads each base's `_input`, `_labels` and optional `_fit` files. It writes `final_v4_input/_labels.jsonl`,
+`_rejected.jsonl`, `_rejected_review.csv` and `_changes.csv`. After reading the review csv, put `y` in its
+`keep` column and run again with `--rescue` to keep those tickets.
+Run: `python src/generation/merge_v4.py data/tickets/synthetic/final_v3 data/tickets/synthetic/tickets_seed13_n375 data/tickets/synthetic/tickets_seed14_n375 --out data/tickets/synthetic/final_v4`.
+
+**`check_label_conflicts.py`**: Flags benchmark tickets whose label may conflict with their own runbook. It
+never changes tickets or labels and never reads agent output, so it is safe on dev and test. For
+each resolve ticket it makes one judge call (cached) that must quote the ticket words that meet a
+runbook escalation condition; a flag is kept only if the quote really occurs in the ticket. For
+ask_info tickets it reuses the audit note already stored in the labels. It reads `<base>_input.jsonl`,
+`<base>_labels.jsonl`, `data/runbooks/` and `configs/models.yaml`. It writes `<base>_conflicts.jsonl`
+and `<base>_conflicts_review.csv`. Run on dev first, then on dev and test before the test run.
+Run: `python src/generation/check_label_conflicts.py data/tickets/synthetic/final_v4 --splits dev,test`.
+
+## src/retrieval
+
+**`__init__.py`**: Package marker. It holds no code and is not run.
+
+**`chunking.py`**: Cuts each runbook into three searchable chunks (overview, steps,
+escalation). Each chunk carries its runbook id, title and category, and the aliases go into the
+overview. The file also provides `load_runbooks` and `runbook_hash` (a fingerprint used to detect a stale
+index). It reads `data/runbooks/*.yaml` and returns the chunks.
+Run: `python src/retrieval/chunking.py` (prints the chunk count and the first three chunks).
+
+**`build_index.py`**: Saves the chunks, and optionally their embedding vectors, so the retriever
+can load them. It reads `data/runbooks/`. It writes `data/index/chunks.jsonl`, `meta.json` and
+`dense.npy` (with `--embedder`), plus `data/index/chroma/` (with `--chroma`).
+Run: `python src/retrieval/build_index.py --embedder fastembed` (or with no option for a keyword-only index).
+
+**`retriever.py`**: The search engine. It offers BM25 and TF-IDF keyword search, dense
+(embedding) search, and hybrid search that fuses two rankings with RRF. `rank_runbooks` returns
+the best runbooks, and `exclude_runbooks` supports the evidence-removal test. It reads
+`data/index/` and writes nothing.
+Run: `python src/retrieval/retriever.py "printer queue stuck" --k 3`.
+
+**`add_aliases.py`**: Adds (or with `--remove`, strips) a list of everyday phrasings to every
+runbook, so that retrieval matches how employees actually write. It reads and rewrites
+`data/runbooks/*.yaml` and backs them up once to `data/runbooks_backup_before_aliases/`.
+Run: `python src/retrieval/add_aliases.py`, then rebuild the index.
+
+**`evaluate_retrieval.py`**: Measures retrieval alone. It reports Recall@1/3/5 for every method
+and query mode, a breakdown by scenario and writing style, the misses, and an AUC that shows
+whether the top score can spot no-runbook tickets. It reads the ticket set and the index. It writes
+`experiments/retrieval_<split>_<embedder>[_<tag>].json`. The test split needs `--final`.
+Run: `python src/retrieval/evaluate_retrieval.py --base data/tickets/synthetic/final_v2`.
+
+## src/agent
+
+**`__init__.py`**: Package marker. It holds no code and is not run.
+
+**`guardrails.py`**: Rule-based safety layer that runs before the LLM. `redact` replaces emails,
+phone numbers, employee ids and some names with placeholders such as `[EMAIL_1]`.
+`screen_injection` and `screen_sensitive` return the names of the rules that match text aimed at
+the assistant or security topics. It reads and writes nothing. It is imported by `agent.py`.
+
+**`prompts.py`**: All prompt text for call 1 (decision and draft) and call 2 (evidence check),
+plus helpers that format the ticket and the runbook blocks. It has a prompt version string. It reads
+and writes nothing. It is imported by `agent.py`.
+
+**`tools.py`**: Simulated IT tools (`ToolEnv`). It checks the tool calls against a runbook's
+`allowed_actions` and records "executed" calls in memory only. It reads
+`data/taxonomy/actions.yaml`. It is imported by `evaluate_agent.py`.
+
+**`agent.py`**: `TriageAgent`. For one ticket it runs redact, screen, retrieve, call 1 and call 2,
+and returns a record of everything (no final action). It also normalises and checks the model's
+JSON. LLM calls go through `src/common/llm.py`. It is used by `run_agent.py`.
+
+**`run_agent.py`**: Runs the agent over one split and saves one record per ticket. Re-running
+after a stop is cheap because the calls are cached. It reads the ticket set, `configs/agent.yaml`,
+`configs/models.yaml`, the runbooks and the index. It writes
+`experiments/agent_runs/<set>_<split>_<tag>.jsonl`. Test and gold need `--final`.
+Run: `python src/agent/run_agent.py --base data/tickets/synthetic/final_v2 --split dev --limit 10`.
+
+**`conditions.py`**: The five experimental conditions (c1 plain RAG, c2 confidence threshold,
+c3 evidence check + policy, c4 the model proposes and the checks may veto, c5 the model alone). It turns a
+saved record into a final action. It reads and writes nothing. It is imported by `evaluate_agent.py`.
+
+**`evaluate_agent.py`**: Scores the saved records under each condition. It reports coverage, error
+among handled, the unsafe rate, accuracy, escalation recall and precision, over-asking, cost, a scenario
+breakdown and a risk-coverage threshold sweep. With `--tune` it picks thresholds on dev and saves them.
+It reads the labels, the run records and the thresholds. It writes `experiments/agent_thresholds.json`
+(with `--tune`) and `experiments/agent_eval_<set>_<split>_<tag>.json`. It makes no API calls.
+Run: `python src/agent/evaluate_agent.py --base data/tickets/synthetic/final_v2 --tune`.
+
+**`show_errors.py`**: Read-only error analysis of one stored dev run (default condition c4). It groups
+the errors: A resolved but must not be (unsafe), B should resolve but did not, C injection tickets
+that the screen did not flag. It reads the labels, the run file and the runbooks, and it makes no API
+calls. It is dev only. It writes `experiments/dev_errors_c4.txt`.
+Run: `python src/agent/show_errors.py --base data/tickets/synthetic/final_v4`.
+
+**`show_detail.py`**: The same error tickets in full: the whole body, every label field, the whole
+model output and the escalation conditions of the labelled runbook. It is read-only, dev only and makes
+no API calls. It writes `experiments/dev_errors_c4_detail.txt`.
+Run: `python src/agent/show_detail.py --base data/tickets/synthetic/final_v4`.
+
+**`sensitivity_dev.py`**: Re-scores the stored dev run with reviewed label-wrong tickets left out, using
+the frozen thresholds. It scores c1 to c5 on three sets: all 350 tickets, 334 tickets (16 label-wrong
+excluded) and 322 tickets (12 arguable also excluded). The ticket ids are written in the file. It reads
+the labels, the dev run, the runbooks and `experiments/agent_thresholds.json`, and it makes no API
+calls. It writes `experiments/sensitivity_dev_v0.txt` and `.json`. Run from the project root:
+`python src/agent/sensitivity_dev.py`.
+
+**`report_facts_dev.py`**: Prints the numbers quoted in Chapter 6: the frozen thresholds, the model's confidence
+counts, the c2 and c3 threshold sweeps and the tickets where the evidence check reports an escalation
+condition. It reads the dev run, the labels and the thresholds. It makes no API calls and writes nothing. Run
+from the project root: `python src/agent/report_facts_dev.py`.
+
+## src/evaluation
+
+**`import_gold.py`**: Converts the hand-written gold-set workbook (the "Tickets" sheet) into the
+same `_input` and `_labels` files as the synthetic set. It checks for urgency words, unknown
+runbooks, missing follow-ups and personal-data markers, and records the author's suggestions for review. It
+reads the `.xlsx` file and `data/runbooks/`. It writes `<out>_input.jsonl`, `<out>_labels.jsonl` and
+`<out>_import_notes.csv`.
+Run: `python src/evaluation/import_gold.py --xlsx data/audits/gold_set_v1.xlsx --out data/tickets/gold/gold_v1`.
+It imports the shared rules from `src/generation/ticket_rules.py` and needs `openpyxl` installed.

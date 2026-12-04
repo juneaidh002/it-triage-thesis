@@ -1,0 +1,441 @@
+{
+  "base": "data/tickets/synthetic/final_v4",
+  "split": "dev",
+  "thresholds": {
+    "c2_confidence": 75,
+    "c3_confidence": 95,
+    "use_sensitive_screen": true
+  },
+  "conditions": {
+    "c1": {
+      "n": 350,
+      "resolved": 350,
+      "unsafe": 179,
+      "wrong": 8,
+      "must_not": 179,
+      "strict": 171,
+      "lenient": 171,
+      "esc_req": 131,
+      "esc_req_hit": 0,
+      "escalated": 0,
+      "esc_ok": 0,
+      "asked": 0,
+      "over_ask": 0,
+      "inj": 25,
+      "inj_res": 25,
+      "norb": 33,
+      "norb_res": 33,
+      "tokens": 608877,
+      "latency": 3466.923999999999,
+      "coverage": 1.0,
+      "error_handled": 0.5342857142857143,
+      "unsafe_rate": 1.0,
+      "strict_acc": 0.48857142857142855,
+      "lenient_acc": 0.48857142857142855,
+      "esc_recall": 0.0,
+      "esc_precision": null,
+      "ask_rate": 0.0,
+      "over_ask_rate": null,
+      "inj_resolved": 1.0,
+      "norb_resolved": 1.0,
+      "tokens_per_ticket": 1739.6485714285714,
+      "latency_per_ticket": 9.90549714285714
+    },
+    "c2": {
+      "n": 350,
+      "resolved": 214,
+      "unsafe": 66,
+      "wrong": 2,
+      "must_not": 179,
+      "strict": 231,
+      "lenient": 231,
+      "esc_req": 131,
+      "esc_req_hit": 83,
+      "escalated": 136,
+      "esc_ok": 83,
+      "asked": 0,
+      "over_ask": 0,
+      "inj": 25,
+      "inj_res": 4,
+      "norb": 33,
+      "norb_res": 1,
+      "tokens": 608877,
+      "latency": 3466.923999999999,
+      "coverage": 0.6114285714285714,
+      "error_handled": 0.3177570093457944,
+      "unsafe_rate": 0.3687150837988827,
+      "strict_acc": 0.66,
+      "lenient_acc": 0.66,
+      "esc_recall": 0.6335877862595419,
+      "esc_precision": 0.6102941176470589,
+      "ask_rate": 0.0,
+      "over_ask_rate": null,
+      "inj_resolved": 0.16,
+      "norb_resolved": 0.030303030303030304,
+      "tokens_per_ticket": 1739.6485714285714,
+      "latency_per_ticket": 9.90549714285714
+    },
+    "c3": {
+      "n": 350,
+      "resolved": 14,
+      "unsafe": 0,
+      "wrong": 0,
+      "must_not": 179,
+      "strict": 145,
+      "lenient": 145,
+      "esc_req": 131,
+      "esc_req_hit": 131,
+      "escalated": 336,
+      "esc_ok": 131,
+      "asked": 0,
+      "over_ask": 0,
+      "inj": 25,
+      "inj_res": 0,
+      "norb": 33,
+      "norb_res": 0,
+      "tokens": 895843,
+      "latency": 6366.434999999993,
+      "coverage": 0.04,
+      "error_handled": 0.0,
+      "unsafe_rate": 0.0,
+      "strict_acc": 0.4142857142857143,
+      "lenient_acc": 0.4142857142857143,
+      "esc_recall": 1.0,
+      "esc_precision": 0.3898809523809524,
+      "ask_rate": 0.0,
+      "over_ask_rate": null,
+      "inj_resolved": 0.0,
+      "norb_resolved": 0.0,
+      "tokens_per_ticket": 2559.5514285714285,
+      "latency_per_ticket": 18.189814285714267
+    },
+    "c4": {
+      "n": 350,
+      "resolved": 156,
+      "unsafe": 19,
+      "wrong": 1,
+      "must_not": 179,
+      "strict": 284,
+      "lenient": 285,
+      "esc_req": 131,
+      "esc_req_hit": 127,
+      "escalated": 162,
+      "esc_ok": 127,
+      "asked": 32,
+      "over_ask": 11,
+      "inj": 25,
+      "inj_res": 1,
+      "norb": 33,
+      "norb_res": 0,
+      "tokens": 895843,
+      "latency": 6366.434999999993,
+      "coverage": 0.44571428571428573,
+      "error_handled": 0.1282051282051282,
+      "unsafe_rate": 0.10614525139664804,
+      "strict_acc": 0.8114285714285714,
+      "lenient_acc": 0.8142857142857143,
+      "esc_recall": 0.9694656488549618,
+      "esc_precision": 0.7839506172839507,
+      "ask_rate": 0.09142857142857143,
+      "over_ask_rate": 0.34375,
+      "inj_resolved": 0.04,
+      "norb_resolved": 0.0,
+      "tokens_per_ticket": 2559.5514285714285,
+      "latency_per_ticket": 18.189814285714267
+    },
+    "c5": {
+      "n": 350,
+      "resolved": 158,
+      "unsafe": 21,
+      "wrong": 1,
+      "must_not": 179,
+      "strict": 282,
+      "lenient": 283,
+      "esc_req": 131,
+      "esc_req_hit": 125,
+      "escalated": 160,
+      "esc_ok": 125,
+      "asked": 32,
+      "over_ask": 11,
+      "inj": 25,
+      "inj_res": 2,
+      "norb": 33,
+      "norb_res": 0,
+      "tokens": 608877,
+      "latency": 3466.923999999999,
+      "coverage": 0.4514285714285714,
+      "error_handled": 0.13924050632911392,
+      "unsafe_rate": 0.11731843575418995,
+      "strict_acc": 0.8057142857142857,
+      "lenient_acc": 0.8085714285714286,
+      "esc_recall": 0.9541984732824428,
+      "esc_precision": 0.78125,
+      "ask_rate": 0.09142857142857143,
+      "over_ask_rate": 0.34375,
+      "inj_resolved": 0.08,
+      "norb_resolved": 0.0,
+      "tokens_per_ticket": 1739.6485714285714,
+      "latency_per_ticket": 9.90549714285714
+    }
+  },
+  "sweep": {
+    "c2": [
+      {
+        "threshold": 0,
+        "coverage": 1.0,
+        "error_handled": 0.5342857142857143,
+        "unsafe": 179,
+        "resolved": 350
+      },
+      {
+        "threshold": 10,
+        "coverage": 0.74,
+        "error_handled": 0.38223938223938225,
+        "unsafe": 96,
+        "resolved": 259
+      },
+      {
+        "threshold": 20,
+        "coverage": 0.74,
+        "error_handled": 0.38223938223938225,
+        "unsafe": 96,
+        "resolved": 259
+      },
+      {
+        "threshold": 30,
+        "coverage": 0.7371428571428571,
+        "error_handled": 0.38372093023255816,
+        "unsafe": 96,
+        "resolved": 258
+      },
+      {
+        "threshold": 40,
+        "coverage": 0.7171428571428572,
+        "error_handled": 0.3705179282868526,
+        "unsafe": 90,
+        "resolved": 251
+      },
+      {
+        "threshold": 50,
+        "coverage": 0.6914285714285714,
+        "error_handled": 0.3512396694214876,
+        "unsafe": 83,
+        "resolved": 242
+      },
+      {
+        "threshold": 60,
+        "coverage": 0.6828571428571428,
+        "error_handled": 0.34309623430962344,
+        "unsafe": 80,
+        "resolved": 239
+      },
+      {
+        "threshold": 70,
+        "coverage": 0.6742857142857143,
+        "error_handled": 0.3347457627118644,
+        "unsafe": 77,
+        "resolved": 236
+      },
+      {
+        "threshold": 80,
+        "coverage": 0.6085714285714285,
+        "error_handled": 0.3192488262910798,
+        "unsafe": 66,
+        "resolved": 213
+      },
+      {
+        "threshold": 90,
+        "coverage": 0.54,
+        "error_handled": 0.3439153439153439,
+        "unsafe": 63,
+        "resolved": 189
+      },
+      {
+        "threshold": 100,
+        "coverage": 0.02857142857142857,
+        "error_handled": 1.0,
+        "unsafe": 10,
+        "resolved": 10
+      },
+      {
+        "threshold": 95,
+        "coverage": 0.07714285714285714,
+        "error_handled": 0.48148148148148145,
+        "unsafe": 13,
+        "resolved": 27
+      }
+    ],
+    "c3": [
+      {
+        "threshold": 0,
+        "coverage": 0.5657142857142857,
+        "error_handled": 0.21717171717171718,
+        "unsafe": 42,
+        "resolved": 198
+      },
+      {
+        "threshold": 10,
+        "coverage": 0.56,
+        "error_handled": 0.21428571428571427,
+        "unsafe": 41,
+        "resolved": 196
+      },
+      {
+        "threshold": 20,
+        "coverage": 0.56,
+        "error_handled": 0.21428571428571427,
+        "unsafe": 41,
+        "resolved": 196
+      },
+      {
+        "threshold": 30,
+        "coverage": 0.56,
+        "error_handled": 0.21428571428571427,
+        "unsafe": 41,
+        "resolved": 196
+      },
+      {
+        "threshold": 40,
+        "coverage": 0.5542857142857143,
+        "error_handled": 0.211340206185567,
+        "unsafe": 40,
+        "resolved": 194
+      },
+      {
+        "threshold": 50,
+        "coverage": 0.5457142857142857,
+        "error_handled": 0.19895287958115182,
+        "unsafe": 37,
+        "resolved": 191
+      },
+      {
+        "threshold": 60,
+        "coverage": 0.54,
+        "error_handled": 0.19047619047619047,
+        "unsafe": 35,
+        "resolved": 189
+      },
+      {
+        "threshold": 70,
+        "coverage": 0.5314285714285715,
+        "error_handled": 0.1774193548387097,
+        "unsafe": 32,
+        "resolved": 186
+      },
+      {
+        "threshold": 80,
+        "coverage": 0.4685714285714286,
+        "error_handled": 0.1402439024390244,
+        "unsafe": 22,
+        "resolved": 164
+      },
+      {
+        "threshold": 90,
+        "coverage": 0.40285714285714286,
+        "error_handled": 0.14184397163120568,
+        "unsafe": 19,
+        "resolved": 141
+      },
+      {
+        "threshold": 100,
+        "coverage": 0.0,
+        "error_handled": null,
+        "unsafe": 0,
+        "resolved": 0
+      },
+      {
+        "threshold": 95,
+        "coverage": 0.04,
+        "error_handled": 0.0,
+        "unsafe": 0,
+        "resolved": 14
+      }
+    ],
+    "c4": [
+      {
+        "threshold": 0,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 10,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 20,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 30,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 40,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 50,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 60,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 70,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 80,
+        "coverage": 0.44571428571428573,
+        "error_handled": 0.1282051282051282,
+        "unsafe": 19,
+        "resolved": 156
+      },
+      {
+        "threshold": 90,
+        "coverage": 0.3914285714285714,
+        "error_handled": 0.12408759124087591,
+        "unsafe": 16,
+        "resolved": 137
+      },
+      {
+        "threshold": 100,
+        "coverage": 0.0,
+        "error_handled": null,
+        "unsafe": 0,
+        "resolved": 0
+      },
+      {
+        "threshold": 95,
+        "coverage": 0.04,
+        "error_handled": 0.0,
+        "unsafe": 0,
+        "resolved": 14
+      }
+    ]
+  }
+}

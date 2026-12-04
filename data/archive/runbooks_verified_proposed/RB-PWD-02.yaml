@@ -1,0 +1,33 @@
+id: RB-PWD-02
+title: Expired password
+category: Password and MFA
+owner: Identity
+applies_when: Sign-in shows that the password has expired
+pre_checks:
+- User is on the office network or VPN
+- Account is not locked
+steps:
+- Open the self-service password change page
+- Set a new password that meets policy
+- Update the saved password on phone and mail apps
+- Sign out and sign in again
+allowed_actions:
+- send_instructions
+- send_password_reset_link
+escalate_if:
+- Change is rejected even though the password meets policy
+- Account locks again after the change
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Learn: Password policies and account restrictions in Microsoft Entra ID | https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-policy'
+  notes: 'Checked 2026-11-26. Page supports: passwords can expire, an expired password forces a change at next sign-in, self-service changes are checked against the password policy and the last password cannot be reused. It does not describe the user experience, saved passwords on phone and mail apps, or the office-network or VPN pre-check (these depend on the company setup).'
+must_mention: that the system says their password has expired
+aliases:
+- password expired
+- system says I must change my password
+- told to update my password
+- password change required at login
+- password has run out
+- password is due for renewal

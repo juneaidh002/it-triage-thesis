@@ -1,0 +1,32 @@
+id: RB-HW-01
+title: Laptop running slowly
+category: Laptop hardware
+owner: Hardware
+applies_when: Laptop is slow, freezing or has long start-up time
+pre_checks:
+- Laptop has not been restarted recently
+- Disk space is known
+steps:
+- Restart the laptop
+- Close unused applications and browser tabs
+- Check free disk space
+- Install pending updates
+allowed_actions:
+- send_instructions
+- create_hardware_request
+escalate_if:
+- Slowness continues after all steps
+- Disk or memory errors are shown
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: Tips to improve PC performance in Windows | https://support.microsoft.com/help/4002019'
+  notes: 'Checked 2026-11-26. Page supports: install pending updates, free disk space, close unused apps and browser tabs, restart. Also lists startup apps and a malware scan (not in this runbook). Disk or memory error escalation and hardware requests are not covered.'
+aliases:
+- laptop is slow
+- computer freezing
+- machine takes forever to start
+- laptop running slowly
+- everything is sluggish on my pc
+- laptop hangs when I open files

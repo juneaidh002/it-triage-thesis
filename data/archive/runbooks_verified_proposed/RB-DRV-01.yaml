@@ -1,0 +1,31 @@
+id: RB-DRV-01
+title: Shared drive not showing
+category: Shared drives and file access
+owner: Storage
+applies_when: Mapped drive is missing or disconnected
+pre_checks:
+- User is on the office network or VPN
+steps:
+- Confirm the VPN or office network is connected
+- Remap the drive using the correct path
+- Sign in again if prompted
+- Restart the laptop
+allowed_actions:
+- send_instructions
+escalate_if:
+- Path is reported as not found
+- Many users cannot reach the drive
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Learn: Mapped network drive may fail to reconnect (Windows 10 1809) | https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/mapped-network-drive-fail-reconnect'
+  notes: Checked 2026-11-26. Weak support only. The page describes mapped drives shown with a red X or Unavailable and the workaround of re-mapping drives at logon or when the VPN connects, which fits the network/VPN pre-check and the remap step. It is specific to Windows 10 1809. The path-not-found and many-users escalation rules are not covered.
+must_mention: that the drive or folder is missing or disconnected, not that access is denied
+aliases:
+- shared drive missing
+- mapped drive disappeared
+- cannot see the network drive
+- drive not showing in explorer
+- z drive is gone
+- lost connection to the shared folder drive

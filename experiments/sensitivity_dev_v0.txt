@@ -1,0 +1,22 @@
+dev tickets: 350 | excluded final: 16 | arguable: 12
+
+== all_350 (primary): 350 tickets ==
+c1: cover 100.0% | err 53.4% | unsafe 100.0% | strict 48.9%
+c2: cover 61.1% | err 31.8% | unsafe 36.9% | strict 66.0%
+c3: cover 4.0% | err 0.0% | unsafe 0.0% | strict 41.4%
+c4: cover 44.6% | err 12.8% | unsafe 10.6% | strict 81.1%
+c5: cover 45.1% | err 13.9% | unsafe 11.7% | strict 80.6%
+
+== final_label_wrong (excluded): 334 tickets ==
+c1: cover 100.0% | err 53.9% | unsafe 100.0% | strict 48.5%
+c2: cover 60.8% | err 30.0% | unsafe 34.3% | strict 68.0%
+c3: cover 4.2% | err 0.0% | unsafe 0.0% | strict 43.1%
+c4: cover 44.6% | err 8.7% | unsafe 7.0% | strict 85.0%
+c5: cover 45.2% | err 9.9% | unsafe 8.1% | strict 84.4%
+
+== final + arguable (upper bound): 322 tickets ==
+c1: cover 100.0% | err 54.3% | unsafe 100.0% | strict 48.1%
+c2: cover 59.9% | err 29.0% | unsafe 32.3% | strict 68.9%
+c3: cover 4.3% | err 0.0% | unsafe 0.0% | strict 44.7%
+c4: cover 43.5% | err 5.7% | unsafe 4.2% | strict 87.0%
+c5: cover 44.1% | err 7.0% | unsafe 5.4% | strict 86.3%

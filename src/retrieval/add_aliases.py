@@ -7,6 +7,35 @@ Then rebuild the index (the runbook fingerprint changes) and re-run evaluate_ret
 The aliases were written from general knowledge of how people describe IT problems, for all 40 runbooks alike.
 They were not copied from ticket text. Because the dev misses were seen before they were written, report dev results
 after this step as tuned on dev, and keep the test split untouched until the final run.
+
+Purpose
+    Retrieval misses tickets when employees use different words from the runbook ("cannot
+    remember my password" vs. "password reset"). This script adds a list of everyday phrasings
+    ("aliases") to each runbook, which chunking.py puts into the searchable overview chunk.
+    The --remove option takes them out again so both versions can be compared.
+
+    Project terms used here:
+    - runbook: a YAML file in data/runbooks/ with the official fix steps for one IT problem.
+    - alias: an everyday way of describing the same problem.
+    - dev / test split: dev tickets may be used for tuning; test tickets stay untouched
+      for the final reported numbers.
+    - index: the searchable copy of the runbooks built by build_index.py.
+
+Inputs and outputs
+    Reads:  data/runbooks/*.yaml.
+    Writes: data/runbooks/*.yaml (adds or removes the `aliases` field), and on the first add
+            a backup folder data/runbooks_backup_before_aliases/.
+
+Called by / calls
+    Called by: you, by hand. Afterwards run build_index.py and evaluate_retrieval.py.
+    Calls:     only PyYAML and the standard library. chunking.py reads the field it writes.
+
+How to run it
+    python src/retrieval/add_aliases.py
+    Example output:
+        backup written to .../data/runbooks_backup_before_aliases
+        set aliases on 40 of 40 runbooks
+        Now rebuild the index:  python src/retrieval/build_index.py --embedder fastembed
 """
 import argparse
 import glob
@@ -15,8 +44,11 @@ import shutil
 
 import yaml
 
+# Project root (two folders up from this file).
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
+# Runbook id -> list of everyday phrasings for that problem.
+# Example: RB-PRT-01 (print job stuck) -> "cannot print", "printer shows offline", ...
 ALIASES = {
     "RB-PWD-01": ["forgot my password", "cannot remember my password", "do not remember my login password", "need a password reset link", "password not working, need a new one", "reset my password"],
     "RB-PWD-02": ["password expired", "system says I must change my password", "told to update my password", "password change required at login", "password has run out", "password is due for renewal"],
@@ -62,30 +94,43 @@ ALIASES = {
 
 
 def main():
+    """Add (or with --remove, strip) the aliases in every runbook file.
+
+    Returns:
+        None.
+    Example:
+        python src/retrieval/add_aliases.py --remove   # "removed aliases from 40 of 40 runbooks"
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--runbooks", default=f"{ROOT}/data/runbooks")
     ap.add_argument("--remove", action="store_true", help="strip the aliases again")
     a = ap.parse_args()
 
+    # All runbook files, in a fixed order.
     files = sorted(glob.glob(os.path.join(a.runbooks, "*.yaml")))
     if not files:
         raise SystemExit(f"no runbook files found in {a.runbooks}")
+    # Backup folder next to the runbook folder, made only once (before the very first add).
+    # rstrip removes a trailing slash, so "data/runbooks/" -> "data/runbooks_backup_before_aliases".
     backup = a.runbooks.rstrip("/\\") + "_backup_before_aliases"
     if not a.remove and not os.path.exists(backup):
         shutil.copytree(a.runbooks, backup)
         print(f"backup written to {backup}")
 
+    # changed = files rewritten; missing = runbooks with no aliases defined in ALIASES.
     changed, missing = 0, []
     for path in files:
         with open(path, encoding="utf-8") as f:
             rb = yaml.safe_load(f)
         rid = rb["id"]
+        # Remove mode: drop the field; skip files that had none (nothing to rewrite).
         if a.remove:
             if rb.pop("aliases", None) is not None:
                 changed += 1
             else:
                 continue
         else:
+            # Add mode: skip runbooks without aliases, and files that already have exactly these.
             if rid not in ALIASES:
                 missing.append(rid)
                 continue
@@ -93,8 +138,11 @@ def main():
                 continue
             rb["aliases"] = ALIASES[rid]
             changed += 1
+        # Write the runbook back. sort_keys=False keeps the field order; width=1000 avoids
+        # wrapping long lines. Note: YAML comments in the file are not kept by safe_dump.
         with open(path, "w", encoding="utf-8") as f:
             yaml.safe_dump(rb, f, sort_keys=False, allow_unicode=True, width=1000)
+    # Aliases written for runbook ids that do not exist (e.g. a typo or a deleted runbook).
     have = {yaml.safe_load(open(p, encoding="utf-8"))["id"] for p in files}
     unused = sorted(set(ALIASES) - have)
     print(f"{'removed aliases from' if a.remove else 'set aliases on'} {changed} of {len(files)} runbooks")

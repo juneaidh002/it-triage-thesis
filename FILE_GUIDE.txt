@@ -1,0 +1,153 @@
+FILE GUIDE - IT ticket triage thesis project
+Last updated: 4 Dec 2026
+Status tags: [CURRENT] in use | [FROZEN] must not change | [PROVENANCE] kept to show how data was built (Tables 5.3-5.9) | [OLD] superseded, not used in the report | [ONE-OFF] script or file that did its job | [EMPTY] placeholder
+Purposes marked (inferred) come from the file name only, not from reading the file.
+
+=====================================================================
+ROOT
+=====================================================================
+README.md                  Project overview and how to run.
+CODE_GUIDE.md              Explains each source folder and how the pipeline fits together.
+CODE_NOTES.md              List of risky or odd places in the code, found while adding comments. Code was not changed for them.
+facts.md                   Short facts for the data section. [OLD] Written for the 250-ticket v2 stage (says 250 tickets, "human-style review"). Needs updating to v4 before use.
+requirements.txt           Python packages. Note: openpyxl (for the Excel scripts) is not listed (see CODE_NOTES.md).
+.env                       API keys. Do NOT share or commit.
+.gitignore                 Files git must skip.
+archive_old_data.ps1       [ONE-OFF] Moved superseded data into data\archive\ (dry run with -DryRun). Already run.
+it_ticket_triage_system_architecture.svg   System architecture diagram (inferred: for the report or README).
+FILE_GUIDE.txt             This file.
+.venv\  .git\              Python environment and git history.
+
+=====================================================================
+configs\
+=====================================================================
+agent.yaml                 [CURRENT] Agent settings: hybrid retrieval, plain query, top 3 runbooks, guardrails on, evidence check on, tuning limit 5% error among handled.
+models.yaml                [CURRENT] Model roles and daily request limits: generator (qwen/qwen3.8-27b), judge (openai/gpt-oss-120b), agent (gemini-3.5-flash-lite). Edited most recently.
+ticket_generation.yaml     [CURRENT] Plan for ticket generation: scenarios, writing styles, shares (inferred).
+
+=====================================================================
+data\runbooks\
+=====================================================================
+RB-*.yaml (40 files)       [CURRENT] The knowledge base: one runbook per file, with aliases and verification notes.
+                           Prefixes: ACC account lockout/access, PWD password/MFA, EML email/calendar, VPN, NET Wi-Fi/network,
+                           PRT printers, HW laptop hardware, SFT software install, DRV shared drives, COL collaboration tools,
+                           APP internal application errors, SEC security reports.
+                           If any runbook changes, rebuild the index.
+runbooks_backup_before_aliases\, runbooks_verified_proposed\   [EMPTY] Leftover empty folders. Real copies are in data\archive\.
+
+data\index\
+chunks.jsonl, dense.npy, meta.json   [CURRENT] Search index built from the current runbooks (text chunks, dense embeddings, fingerprint). Rebuild with src\retrieval\build_index.py after any runbook change.
+
+data\taxonomy\
+actions.yaml               [CURRENT] The 8 simulated tool actions; 3 need approval.
+categories.yaml            [CURRENT] The 12 IT categories.
+
+data\audits\
+gold_set_v1_fixed.xlsx     [CURRENT] The hand-written gold-set workbook (fixed version). Source for the gold import.
+
+data\processed\            [EMPTY]
+
+=====================================================================
+data\tickets\gold\   (SEALED: run once, with --final)
+=====================================================================
+gold_v1_input.jsonl        [FROZEN] 100 gold tickets as the agent sees them (id, subject, body).
+gold_v1_labels.jsonl       [FROZEN] Answer key for the gold tickets. Do not look at it while tuning.
+gold_v1_import_notes.csv   Import warnings (G-034, G-043), both checked and accepted.
+
+data\tickets\external\     [EMPTY] Reserved for public datasets (not used).
+
+=====================================================================
+data\tickets\synthetic\
+=====================================================================
+final_v4_input.jsonl       [FROZEN] The benchmark: 900 tickets, agent-visible fields only.
+final_v4_labels.jsonl      [FROZEN] Labels for v4 (350 dev, 550 test). Use only for scoring.
+final_v4_changes.csv       Record of changes made in v4.
+final_v4_rejected.jsonl    [PROVENANCE] Tickets dropped by the audit or as duplicates, with the reason.
+final_v4_rejected_review.csv  [PROVENANCE] Dropped ask_info tickets that were read by hand (26 reinstated).
+final_v4_spare.jsonl       [PROVENANCE] The 41 usable tickets set aside, not part of the benchmark.
+final_v4_conflicts.jsonl, final_v4_conflicts_review.csv   Output of check_label_conflicts.py on DEV (tickets whose label may conflict with the runbook). Does not change the data.
+                           WARNING: the test run of that script may write the same file names. Copy these two first.
+final_v3_input.jsonl, final_v3_labels.jsonl   [FROZEN, PROVENANCE] The first 250 tickets. Now part of v4; they keep their original split.
+final_v3_changes.csv       [PROVENANCE] Ticket-by-ticket edits that made v3 (25 tickets, 44 field changes).
+final_v3_fit.jsonl         [PROVENANCE] Blind fit audit of v3 (Table 5.6).
+tickets_seed13_n375_*, tickets_seed14_n375_*   [PROVENANCE] The two raw generated batches (input, labels, fit audit) before merging into v4 (Tables 5.3, 5.7).
+analysis_v4_newonly_input.jsonl, analysis_v4_newonly_labels.jsonl   The 250 new dev tickets only, used for the retrieval check on the enlarged set (Section 5.3.4) (inferred).
+trial_A_input.jsonl, trial_A_labels.jsonl, trial_A_fit.jsonl   [OLD] A generation trial. Not part of v3 or v4.
+
+data\archive\              [OLD] Everything moved out by archive_old_data.ps1: older ticket versions (final_v1, final_v2, pilot, early seed batches), early review files, runbook backups and proposed edits. Kept as history only.
+
+=====================================================================
+experiments\   (results and logs)
+=====================================================================
+agent_runs\final_v4_dev_v0.jsonl   [CURRENT] Raw agent outputs for the 350 dev tickets (all conditions are computed from this).
+agent_eval_final_v4_dev_v0.json    [CURRENT] Metrics for c1-c5 on dev.
+agent_thresholds.json      [FROZEN] Tuned thresholds: c2_confidence 75, c3_confidence 95 (tuned on final_v4:dev). Do not re-tune for the test run.
+dev_errors_c4.txt          [CURRENT] Dev error cases of condition c4, grouped (from show_errors.py).
+dev_errors_c4_detail.txt   [CURRENT] Full detail of those cases (from show_detail.py). Source of the Chapter 6 error analysis.
+sensitivity_dev_v0.txt, sensitivity_dev_v0.json   [CURRENT] Dev results with the 16 label-wrong tickets (and 12 arguable) excluded (Table 6.2). From sensitivity_dev.py.
+retrieval_dev_fastembed_base.json, retrieval_dev_fastembed_aliases.json   [CURRENT] Retrieval runs on the first 100 dev tickets, without and with aliases (Tables 5.10-5.12).
+retrieval_dev_fastembed_v4_aliases.json, retrieval_dev_fastembed_v4new_aliases.json   [CURRENT] Retrieval runs on the enlarged dev set (all 350, and the 250 new) (Tables 5.13-5.16).
+retrieval_dev_fastembed.json, retrieval_dev_keyword.json   [OLD, probably] Earliest retrieval runs; likely replaced by the files above (confirm before moving).
+agent_eval_final_v2_dev_v0.json, agent_eval_final_v3_dev_v0.json   [OLD] Evaluations on the old v2 and v3 benchmarks. Not used in the report.
+agent_runs\final_v2_dev_*.jsonl, agent_runs\final_v3_dev_*_cachedrun.jsonl   [OLD] Agent runs on v2 and v3. Not used in the report.
+llm_cache\                 Cached model calls. An interrupted run continues from here. Do not delete during a run.
+usage_YYYY-MM-DD.json      Daily request counters read by the budget limiter. Keep.
+runs\                      [EMPTY]
+
+=====================================================================
+src\agent\   (the triage agent)
+=====================================================================
+agent.py                   TriageAgent: input safety, retrieval, decision call, evidence check.
+conditions.py              The five decision conditions c1-c5 and their default thresholds.
+evaluate_agent.py          Applies the conditions to a stored run; computes metrics; --tune picks thresholds on dev.
+run_agent.py               Runs the agent on a split and stores raw outputs. Test and gold need --final.
+guardrails.py              Rule-based redaction of personal data and the injection / sensitive-topic screens.
+prompts.py                 Prompts for the decision call and the evidence check.
+tools.py                   The simulated tools and the approval allow-list.
+show_errors.py             Prints c4 error cases -> experiments\dev_errors_c4.txt.
+show_detail.py             Prints full detail of those cases -> experiments\dev_errors_c4_detail.txt.
+sensitivity_dev.py         Re-scores dev with label-wrong tickets excluded -> experiments\sensitivity_dev_v0.*
+report_facts_dev.py        Prints the facts quoted in Chapter 6 (confidence counts, c2 and c3 threshold sweeps). Read-only, no API calls.
+README.md                  Notes on this folder.
+
+src\generation\   (ticket and benchmark building)
+generate_tickets.py        Writes synthetic tickets from the scenario plan.
+generate_tickets_before_categories.py.bak   [OLD] Backup from before the category change.
+ticket_rules.py            Shared constants: allowed actions, reasons, banned words, priority table.
+validate_tickets.py        Checks ticket files for errors and warnings.
+audit_fit.py               Blind fit audit: a judge model picks the runbook from the text alone; compared with the label.
+build_dataset.py           Merges batches, drops duplicates and audit rejects, optional re-split (used for v1).
+merge_v4.py                Merges frozen v3 with the new batches into v4; new tickets get a stratified dev/test split.
+apply_review.py            Applied the second-review decisions to make v2 from v1.
+make_review_sheet.py       Builds a CSV of tickets to read by hand and summarizes verdicts.
+check_label_conflicts.py   Flags tickets whose label may conflict with their own runbook. Blind to agent output. Run on test before the test run.
+build_runbooks.py          Builds the runbook files (large generator script).
+
+src\retrieval\
+chunking.py, build_index.py, retriever.py   Chunk runbooks, build the index, run keyword / dense / hybrid search.
+add_aliases.py             Adds or removes the aliases list in each runbook (backs up first).
+evaluate_retrieval.py      Recall@k and score-separation analysis.
+README.md                  Notes on this folder.
+
+src\evaluation\
+import_gold.py            Converts the gold workbook into the _input / _labels format.
+
+src\common\
+llm.py                     Model client with caching, retries and the daily request limits.
+llm.py.bak                 [OLD] Backup from before the limits were added.
+patch_llm_limits.py        [ONE-OFF] Applied the limits patch to llm.py.
+sample.py                  [ONE-OFF] Scratch test of another provider's API (reads SARVAM_API_KEY). Not used by the project (confirm before removing).
+
+src\app\, src\guardrails\, src\tools\   [EMPTY] Placeholders. App is for the Streamlit demo; guardrails and tools live in src\agent\.
+src\**\__pycache__\        Generated automatically. Safe to ignore.
+
+notebooks\, reports\figures\, reports\thesis\, tests\   Not inspected / empty placeholders.
+
+=====================================================================
+ORDER OF USE (from the script docstrings)
+=====================================================================
+1 Generate and audit tickets: generate_tickets.py -> audit_fit.py -> merge_v4.py -> validate_tickets.py
+2 Retrieval: build_index.py -> evaluate_retrieval.py
+3 Dev agent run: run_agent.py --split dev -> evaluate_agent.py --tune -> show_errors.py / show_detail.py / sensitivity_dev.py / report_facts_dev.py
+4 Before the test run: check_label_conflicts.py --splits test  (blind, takes about two days)
+5 Final runs, once each, with frozen thresholds: run_agent.py --split test --final ; run_agent.py --base data\tickets\gold\gold_v1 --split gold --final

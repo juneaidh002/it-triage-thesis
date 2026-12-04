@@ -1,0 +1,3 @@
+﻿ticket_id,level,note
+G-034,WARNING,"marked for made-up personal data but no email, phone or id pattern found (names cannot be checked)"
+G-043,WARNING,a long number or email address appears in a row not marked for personal data

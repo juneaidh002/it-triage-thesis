@@ -1,0 +1,32 @@
+id: RB-COL-02
+title: Cannot join a meeting
+category: Collaboration tools
+owner: Collaboration
+applies_when: User cannot join a scheduled online meeting
+pre_checks:
+- Meeting link is available
+steps:
+- Check the link and the meeting time
+- Sign in with the work account
+- Try the web version
+- Update the meeting app
+allowed_actions:
+- send_instructions
+- check_service_status
+escalate_if:
+- Meeting is hosted by an external organization with restrictions
+- Error mentions a policy block
+- Several participants cannot join the same meeting
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: I can''t join a meeting in Microsoft Teams | https://support.microsoft.com/office/i-can-t-join-a-meeting-in-microsoft-teams-85f8eb98-b815-4007-90c9-0c56b87e288d'
+  notes: 'Checked 2026-11-26. Page supports: sign in with the correct work account, organizer-side causes (lobby, locked meeting, security or encryption policy, email verification) and contacting the organizer, which matches the policy-block escalation rule. Not found on that page: trying the web version, updating the app (kept as general practice) and the several-participants rule. Added after reviewing generated tickets (design choice).'
+aliases:
+- cannot join the meeting
+- meeting link not working
+- stuck at joining
+- error when joining a teams call
+- join button does nothing
+- cannot enter the video call

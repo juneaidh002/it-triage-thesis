@@ -32,6 +32,8 @@ judge:                 # scores ticket fit in audit_fit.py; a different model fa
   model: openai/gpt-oss-120b            # copy the exact id from your Groq console
   temperature: 0.0
   max_tokens: 1000                      # reasoning tokens count toward this limit, so keep it generous
+  min_interval_s: 5.5
+  max_requests_per_day: 180
   api_key_env: GROQ_API_KEY
   base_url: https://api.groq.com/openai/v1
   extra_body: {reasoning_effort: "low"}    # Groq docs: gpt-oss models accept low, medium or high
