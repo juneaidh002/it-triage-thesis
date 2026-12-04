@@ -1,0 +1,31 @@
+id: RB-NET-03
+title: Slow network
+category: Wi-Fi and network
+owner: Network
+applies_when: User reports slow browsing or downloads
+pre_checks:
+- User can reach websites at all
+steps:
+- Run a speed test and note the result
+- Close heavy downloads and streams
+- Try a wired connection
+- Check the network status page
+allowed_actions:
+- check_service_status
+- send_instructions
+escalate_if:
+- Slowness continues for more than a day
+- Many users report slowness
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: Why is my Internet connection so slow? | https://support.microsoft.com/windows/why-is-my-internet-connection-so-slow-c68cf021-c5cf-db6f-eade-7c9d8bd78aa1'
+  notes: 'Checked 2026-11-26. Partial and dated page. Supports: close unneeded programs, and on a corporate network ask the network administrator about large downloads. Does not mention speed tests, trying a wired connection or a status page, so those steps stay general practice.'
+aliases:
+- internet very slow
+- network is crawling
+- pages load slowly
+- downloads are slow
+- everything lags on the network
+- slow connection today

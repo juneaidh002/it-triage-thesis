@@ -19,9 +19,10 @@ escalate_if:
 - Several users see the same sign-in error
 auto_resolvable: true
 verification:
-  status: unverified
-  checked_against: []
-  notes: Drafted from general IT knowledge. Not yet checked against public documentation. Added after reviewing generated tickets (design choice, not from public documentation).
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: Clear the Teams cache | https://support.microsoft.com/en-au/office/clear-the-teams-cache-adb8ab4d-e241-46d5-acb0-e165f62e9cca'
+  notes: 'Checked 2026-11-26. Page supports: quit Teams, clear the cache, restart Teams; it says this may help with issues and does not delete user data. It does not mention sign-in loops, conditional access or device compliance, so the escalation rules and the sign-out step stay general practice. Added after reviewing generated tickets (design choice).'
 aliases:
 - teams keeps asking me to sign in
 - sign in loop

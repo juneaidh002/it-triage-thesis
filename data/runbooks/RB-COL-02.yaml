@@ -19,9 +19,10 @@ escalate_if:
 - Several participants cannot join the same meeting
 auto_resolvable: true
 verification:
-  status: unverified
-  checked_against: []
-  notes: Drafted from general IT knowledge. Not yet checked against public documentation. Added after reviewing generated tickets (design choice, not from public documentation).
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: I can''t join a meeting in Microsoft Teams | https://support.microsoft.com/office/i-can-t-join-a-meeting-in-microsoft-teams-85f8eb98-b815-4007-90c9-0c56b87e288d'
+  notes: 'Checked 2026-11-26. Page supports: sign in with the correct work account, organizer-side causes (lobby, locked meeting, security or encryption policy, email verification) and contacting the organizer, which matches the policy-block escalation rule. Not found on that page: trying the web version, updating the app (kept as general practice) and the several-participants rule. Added after reviewing generated tickets (design choice).'
 aliases:
 - cannot join the meeting
 - meeting link not working

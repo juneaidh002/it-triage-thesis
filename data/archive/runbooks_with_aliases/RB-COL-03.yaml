@@ -1,0 +1,32 @@
+id: RB-COL-03
+title: Collaboration app sign-in loop
+category: Collaboration tools
+owner: Collaboration
+applies_when: App keeps asking for sign-in or shows a repeating error
+pre_checks:
+- Password is current
+- Internet works
+steps:
+- Sign out completely
+- Clear the application cache
+- Sign in again with the work account
+- Restart the device
+allowed_actions:
+- send_instructions
+escalate_if:
+- Error mentions conditional access or device compliance
+- Problem continues after clearing the cache
+- Several users see the same sign-in error
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Support: Clear the Teams cache | https://support.microsoft.com/en-au/office/clear-the-teams-cache-adb8ab4d-e241-46d5-acb0-e165f62e9cca'
+  notes: 'Checked 2026-11-26. Page supports: quit Teams, clear the cache, restart Teams; it says this may help with issues and does not delete user data. It does not mention sign-in loops, conditional access or device compliance, so the escalation rules and the sign-out step stay general practice. Added after reviewing generated tickets (design choice).'
+aliases:
+- teams keeps asking me to sign in
+- sign in loop
+- app asks for login again and again
+- cannot stay signed in to teams
+- login screen keeps coming back
+- collaboration app will not let me in

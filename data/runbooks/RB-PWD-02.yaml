@@ -19,9 +19,10 @@ escalate_if:
 - Account locks again after the change
 auto_resolvable: true
 verification:
-  status: unverified
-  checked_against: []
-  notes: Drafted from general IT knowledge. Not yet checked against public documentation.
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Learn: Password policies and account restrictions in Microsoft Entra ID | https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-policy'
+  notes: 'Checked 2026-11-26. Page supports: passwords can expire, an expired password forces a change at next sign-in, self-service changes are checked against the password policy and the last password cannot be reused. It does not describe the user experience, saved passwords on phone and mail apps, or the office-network or VPN pre-check (these depend on the company setup).'
 must_mention: that the system says their password has expired
 aliases:
 - password expired

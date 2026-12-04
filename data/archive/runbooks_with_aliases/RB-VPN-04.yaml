@@ -1,0 +1,33 @@
+id: RB-VPN-04
+title: VPN client install or update
+category: VPN and remote access
+owner: Network
+applies_when: User needs the VPN client installed or updated
+pre_checks:
+- Device is company managed
+- Operating system is supported
+steps:
+- Confirm the device is managed and supported
+- Push the approved VPN client package
+- Ask the user to restart the device
+- Guide the first sign-in
+allowed_actions:
+- push_software_install
+- send_instructions
+escalate_if:
+- Install fails twice
+- Operating system is not supported
+- Device is personal
+auto_resolvable: true
+verification:
+  status: checked_official_docs
+  checked_against:
+  - 'Microsoft Learn: Deploy Win32 apps with Intune | https://learn.microsoft.com/intune/app-management/deployment/win32'
+  notes: 'Checked 2026-11-26. Supports the general pattern only, assuming Intune: push required apps to enrolled, managed devices, silent installs, restart behavior after install, and limiting assignments to corporate-managed devices. The company''s real tool and the VPN vendor''s own install guide were not checked.'
+aliases:
+- need the vpn client
+- vpn app asks me to update
+- install the vpn software
+- vpn client missing on my laptop
+- vpn update will not install
+- vpn application needs a new version
