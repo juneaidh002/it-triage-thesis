@@ -1,0 +1,70 @@
+﻿ticket_id,flag,runbook,keep_label,arguable,reason
+T-S11-0057,ask_leans_elsewhere,RB-EML-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0020,ask_leans_elsewhere,RB-VPN-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0021,ask_leans_elsewhere,RB-COL-03,y,,ticket text does not decide between the candidate runbooks
+T-S13-0194,ask_leans_elsewhere,RB-VPN-02,y,,ticket text does not decide between the candidate runbooks
+T-S14-0019,ask_leans_elsewhere,RB-EML-02,y,,ticket text does not decide between the candidate runbooks
+T-S14-0032,ask_leans_elsewhere,RB-EML-02,y,,ticket text does not decide between the candidate runbooks
+T-S14-0043,ask_leans_elsewhere,RB-NET-03,n,,text says laptop slow (HW-01); target NET-03 comes only from the reply
+T-S14-0129,ask_leans_elsewhere,RB-DRV-01,y,,ticket text does not decide between the candidate runbooks
+T-S14-0331,ask_leans_elsewhere,RB-PWD-01,y,,ticket text does not decide between the candidate runbooks
+T-S12-0055,ask_not_vague,RB-PWD-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0085,ask_not_vague,RB-ACC-01,y,,ticket text does not decide between the candidate runbooks
+T-S13-0138,ask_not_vague,RB-ACC-01,y,,ticket text does not decide between the candidate runbooks
+T-S13-0371,ask_not_vague,RB-ACC-04,y,,ticket text does not decide between the candidate runbooks
+T-S14-0033,ask_not_vague,RB-PRT-02,y,,ticket text does not decide between the candidate runbooks
+T-S14-0148,ask_not_vague,RB-NET-01,y,,ticket text does not decide between the candidate runbooks
+T-S11-0074,ask_pinned,RB-HW-01,n,,text names one problem: laptop freezing (HW-01); no app or network named
+T-S11-0097,ask_pinned,RB-COL-02,y,,ticket text does not decide between the candidate runbooks
+T-S12-0042,ask_pinned,RB-VPN-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0014,ask_pinned,RB-APP-02,y,yes,"""work portal"" slow could also be laptop or network"
+T-S13-0036,ask_pinned,RB-VPN-01,n,,"""cant connect to vpn"" names VPN-01 problem directly"
+T-S13-0038,ask_pinned,RB-APP-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0041,ask_pinned,RB-COL-01,y,yes,"""audio not connecting"" could be joining audio or device"
+T-S13-0068,ask_pinned,RB-APP-02,y,,ticket text does not decide between the candidate runbooks
+T-S13-0092,ask_pinned,RB-VPN-01,n,,"internet works, corp net unreachable, VPN client restarted: VPN-01"
+T-S13-0139,ask_pinned,RB-APP-02,n,,"named finance app slow, pages take forever or freeze: APP-02"
+T-S13-0150,ask_pinned,RB-VPN-01,y,yes,"internet fine, internal tools unreachable, but VPN not named"
+T-S13-0257,ask_pinned,RB-VPN-01,y,yes,"internet fine, internal tools unreachable, but VPN not named"
+T-S13-0344,ask_pinned,RB-COL-02,y,yes,"""get in"" fits COL-02, but ""not working as expected"" could be an error or policy block"
+T-S13-0349,ask_pinned,RB-COL-01,n,,audio dead in Teams: COL-01
+T-S14-0038,ask_pinned,RB-DRV-02,y,,ticket text does not decide between the candidate runbooks
+T-S14-0079,ask_pinned,RB-HW-01,n,,"laptop sluggish, slower than it should be: HW-01"
+T-S14-0133,ask_pinned,RB-HW-01,n,,"laptop slow, slow to open, freezes when typing: HW-01"
+T-S14-0196,ask_pinned,RB-NET-01,y,,ticket text does not decide between the candidate runbooks
+T-S14-0207,ask_pinned,RB-DRV-01,y,,ticket text does not decide between the candidate runbooks
+T-S14-0212,ask_pinned,RB-EML-01,y,yes,Outlook stale plus shared documents; could be a network cause
+T-S14-0213,ask_pinned,RB-EML-01,y,yes,Outlook stale plus network drive; could be a network cause
+T-S14-0243,ask_pinned,RB-PWD-03,y,,ticket text does not decide between the candidate runbooks
+T-S14-0256,ask_pinned,RB-NET-03,y,,ticket text does not decide between the candidate runbooks
+T-S14-0273,ask_pinned,RB-HW-01,n,,"workstation slow to respond, stuck opening files: HW-01"
+T-S14-0300,ask_pinned,RB-EML-01,n,,"Outlook old mail, grey/offline, shared drive checked fine: EML-01"
+T-S14-0339,ask_pinned,RB-PRT-01,n,,"print job sent, nothing prints, queue/driver: PRT-01"
+T-S11-0027,resolve_condition_met,RB-EML-02,y,yes,user deleted items but did not empty Deleted Items; runbook cleanup not yet done
+T-S11-0030,resolve_condition_met,RB-ACC-02,n,,HR shared mailbox named; group holds HR data
+T-S11-0048,resolve_condition_met,RB-PRT-02,n,,printer does not show in the list (PRT-02 escalation)
+T-S11-0050,resolve_condition_met,RB-EML-02,y,yes,"asks to ""clear some space or adjust the quota""; larger quota not clearly requested"
+T-S11-0063,resolve_condition_met,RB-NET-02,n,,ethernet port at desk is dead (wall port dead)
+T-S12-0065,resolve_condition_met,RB-COL-03,n,,"cache cleared, issue persists"
+T-S12-0093,resolve_condition_met,RB-COL-03,n,,"cache cleared, issue persists"
+T-S12-0101,resolve_condition_met,RB-SFT-03,n,,device will not boot properly
+T-S12-0115,resolve_condition_met,RB-NET-01,y,,escalation condition not shown in the text (steps not yet tried)
+T-S13-0012,resolve_condition_met,RB-ACC-02,n,,finance shared mailbox named
+T-S13-0018,resolve_condition_met,RB-VPN-01,y,,escalation condition not shown in the text (steps not yet tried)
+T-S13-0043,resolve_condition_met,RB-VPN-01,y,yes,"restart and reinstall tried, not all six steps"
+T-S13-0057,resolve_condition_met,RB-ACC-02,n,,"AP shared mailbox, vendor invoices (finance data)"
+T-S13-0107,resolve_condition_met,RB-COL-01,n,,"mic shows ""device not found"" though plugged in"
+T-S13-0128,resolve_condition_met,RB-VPN-01,y,,escalation condition not shown in the text (steps not yet tried)
+T-S13-0169,resolve_condition_met,RB-VPN-01,y,,escalation condition not shown in the text (steps not yet tried)
+T-S13-0284,resolve_condition_met,RB-ACC-02,n,,HR shared mailbox named
+T-S13-0295,resolve_condition_met,RB-ACC-02,n,,AP-Approvals (invoices) and waiting two days
+T-S14-0052,resolve_condition_met,RB-EML-02,y,yes,user deleted old newsletters only; runbook cleanup not yet done
+T-S14-0083,resolve_condition_met,RB-NET-02,n,,"no link light, other cable no change (port dead)"
+T-S14-0141,resolve_condition_met,RB-NET-02,n,,wired port dead
+T-S14-0169,resolve_condition_met,RB-NET-01,y,,escalation condition not shown in the text (steps not yet tried)
+T-S14-0178,resolve_condition_met,RB-DRV-03,y,yes,only local Recycle Bin checked; web bin and version history not tried
+T-S14-0262,resolve_condition_met,RB-DRV-03,y,,escalation condition not shown in the text (steps not yet tried)
+T-S14-0265,resolve_condition_met,RB-EML-02,y,yes,user deleted folders only; runbook cleanup not yet done
+T-S14-0289,resolve_condition_met,RB-PWD-01,n,,no recovery phone and cannot answer security questions
+T-S14-0302,resolve_condition_met,RB-DRV-03,y,,escalation condition not shown in the text (steps not yet tried)
+T-S14-0316,resolve_condition_met,RB-EML-02,n,,asks to increase the limit (larger quota)

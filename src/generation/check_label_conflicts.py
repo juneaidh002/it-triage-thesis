@@ -18,8 +18,9 @@ Purpose
 
 Inputs and outputs
     Reads:  <base>_input.jsonl, <base>_labels.jsonl, data/runbooks/*.yaml, configs/models.yaml.
-    Writes: <base>_conflicts.jsonl (one row per resolve or ask_info ticket of the chosen splits),
-            <base>_conflicts_review.csv (only the flagged tickets, for a quick manual look).
+    Writes: <base>_conflicts_<split>.jsonl (one row per resolve or ask_info ticket of that split),
+            <base>_conflicts_review_<split>.csv (only the flagged tickets, for a quick manual look).
+            One pair of files per split (dev, test), so running one split never replaces the other's files.
 
 How it works
     resolve tickets: ONE judge call each. The judge gets the labelled runbook (applies_when, pre_checks, escalate_if)
@@ -137,7 +138,7 @@ def ask_flag(lab):
 
 
 def main():
-    """Entry point: label every resolve and ask_info ticket of the chosen splits, save the two output files, print a summary.
+    """Entry point: label every resolve and ask_info ticket of the chosen splits, save the output files (one pair per split), print a summary.
 
     Returns:
         None.
@@ -209,17 +210,23 @@ def main():
             if errors_in_a_row >= 5:
                 stopped = "5 errors in a row (rate limit?): stopped. Run the same command again later; finished tickets are cached."
         rows.append(row)
-    out = a.base + "_conflicts.jsonl"
-    with open(out, "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
     flagged = [r for r in rows if r["flag"]]
-    with open(a.base + "_conflicts_review.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["ticket_id", "split", "scenario", "expected", "runbook", "flag", "detail", "quote", "missing_need", "subject", "body", "keep_label (y/n)"])
-        for r in flagged:
-            w.writerow([r["ticket_id"], r["split"], r["scenario"], r["expected"], r["runbook"], r["flag"], r["detail"], r["quote"], r["missing_need"],
-                        inputs[r["ticket_id"]]["subject"], inputs[r["ticket_id"]]["body"], ""])
+    saved = []
+    for sp in sorted(splits):          # one pair of files per split, so a run for one split never replaces another's files
+        out = f"{a.base}_conflicts_{sp}.jsonl"
+        with open(out, "w", encoding="utf-8") as f:
+            for r in rows:
+                if r["split"] == sp:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        review = f"{a.base}_conflicts_review_{sp}.csv"
+        with open(review, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["ticket_id", "split", "scenario", "expected", "runbook", "flag", "detail", "quote", "missing_need", "subject", "body", "keep_label (y/n)"])
+            for r in flagged:
+                if r["split"] == sp:
+                    w.writerow([r["ticket_id"], r["split"], r["scenario"], r["expected"], r["runbook"], r["flag"], r["detail"], r["quote"], r["missing_need"],
+                                inputs[r["ticket_id"]]["subject"], inputs[r["ticket_id"]]["body"], ""])
+        saved += [out, review]
     done = [r for r in rows if not r["error"]]
     print(f"{len(rows)} tickets in {sorted(splits)}; checked {len(done)}; flagged {len(flagged)}; errors {len(rows) - len(done)}")
     for sp in sorted(splits):
@@ -228,7 +235,8 @@ def main():
             print(f"  {sp} {ex}: {len(grp)} checked, {sum(bool(r['flag']) for r in grp)} flagged  {dict(Counter(r['flag'] for r in grp if r['flag']))}")
     if stopped:
         print("STOPPED:", stopped)
-    print("saved", out)
+    for path in saved:
+        print("saved", path)
 
 
 if __name__ == "__main__":

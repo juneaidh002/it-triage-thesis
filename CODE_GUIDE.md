@@ -98,8 +98,8 @@ never changes tickets or labels and never reads agent output, so it is safe on d
 each resolve ticket it makes one judge call (cached) that must quote the ticket words that meet a
 runbook escalation condition; a flag is kept only if the quote really occurs in the ticket. For
 ask_info tickets it reuses the audit note already stored in the labels. It reads `<base>_input.jsonl`,
-`<base>_labels.jsonl`, `data/runbooks/` and `configs/models.yaml`. It writes `<base>_conflicts.jsonl`
-and `<base>_conflicts_review.csv`. Run on dev first, then on dev and test before the test run.
+`<base>_labels.jsonl`, `data/runbooks/` and `configs/models.yaml`. It writes `<base>_conflicts_<split>.jsonl`
+and `<base>_conflicts_review_<split>.csv`, one pair per split, so a run for one split never replaces another's files. Run on dev first, then on dev and test before the test run.
 Run: `python src/generation/check_label_conflicts.py data/tickets/synthetic/final_v4 --splits dev,test`.
 
 ## src/retrieval
@@ -189,6 +189,14 @@ excluded) and 322 tickets (12 arguable also excluded). The ticket ids are writte
 the labels, the dev run, the runbooks and `experiments/agent_thresholds.json`, and it makes no API
 calls. It writes `experiments/sensitivity_dev_v0.txt` and `.json`. Run from the project root:
 `python src/agent/sensitivity_dev.py`.
+
+**`sensitivity_test.py`**: The same re-scoring for the test run, run only after the single test run
+(`run_agent.py --split test --final`). It reads the exclusion list from `configs/label_exclusions_test.json`
+(26 label-wrong ids and 13 arguable ids, fixed on 7 Dec 2026 from ticket text and runbooks before the test
+run), prints the file's hash, and scores c1 to c5 on all test tickets, with the 26 excluded, and with the 26
+excluded plus the 13 arguable. It stops if the test run file is missing. It makes no API calls and writes
+`experiments/sensitivity_test_v0.txt` and `.json`. Run from the project root: `python src/agent/sensitivity_test.py`.
+The primary test result always uses all test tickets.
 
 **`report_facts_dev.py`**: Prints the numbers quoted in Chapter 6: the frozen thresholds, the model's confidence
 counts, the c2 and c3 threshold sweeps and the tickets where the evidence check reports an escalation

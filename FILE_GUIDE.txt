@@ -24,6 +24,7 @@ configs\
 agent.yaml                 [CURRENT] Agent settings: hybrid retrieval, plain query, top 3 runbooks, guardrails on, evidence check on, tuning limit 5% error among handled.
 models.yaml                [CURRENT] Model roles and daily request limits: generator (qwen/qwen3.8-27b), judge (openai/gpt-oss-120b), agent (gemini-3.5-flash-lite). Edited most recently.
 ticket_generation.yaml     [CURRENT] Plan for ticket generation: scenarios, writing styles, shares (inferred).
+label_exclusions_test.json    [FROZEN] 26 test tickets excluded and 13 arguable, from the label review (7 Dec 2026, before the test run). Used only by sensitivity_test.py.
 
 =====================================================================
 data\runbooks\
@@ -65,8 +66,9 @@ final_v4_changes.csv       Record of changes made in v4.
 final_v4_rejected.jsonl    [PROVENANCE] Tickets dropped by the audit or as duplicates, with the reason.
 final_v4_rejected_review.csv  [PROVENANCE] Dropped ask_info tickets that were read by hand (26 reinstated).
 final_v4_spare.jsonl       [PROVENANCE] The 41 usable tickets set aside, not part of the benchmark.
-final_v4_conflicts.jsonl, final_v4_conflicts_review.csv   Output of check_label_conflicts.py on DEV (tickets whose label may conflict with the runbook). Does not change the data.
-                           WARNING: the test run of that script may write the same file names. Copy these two first.
+final_v4_conflicts_dev.jsonl, final_v4_conflicts_test.jsonl, final_v4_conflicts_review_dev.csv, final_v4_conflicts_review_test.csv
+                           Output of check_label_conflicts.py, one pair per split (tickets whose label may conflict with the runbook). Does not change the data.
+final_v4_conflicts.jsonl, final_v4_conflicts_review.csv, *_TESTONLY copies   [OLD] Unsplit names from the earlier version of the script (test rows only). Replaced by the per-split files above.
 final_v3_input.jsonl, final_v3_labels.jsonl   [FROZEN, PROVENANCE] The first 250 tickets. Now part of v4; they keep their original split.
 final_v3_changes.csv       [PROVENANCE] Ticket-by-ticket edits that made v3 (25 tickets, 44 field changes).
 final_v3_fit.jsonl         [PROVENANCE] Blind fit audit of v3 (Table 5.6).
@@ -107,6 +109,7 @@ tools.py                   The simulated tools and the approval allow-list.
 show_errors.py             Prints c4 error cases -> experiments\dev_errors_c4.txt.
 show_detail.py             Prints full detail of those cases -> experiments\dev_errors_c4_detail.txt.
 sensitivity_dev.py         Re-scores dev with label-wrong tickets excluded -> experiments\sensitivity_dev_v0.*
+sensitivity_test.py        Same for test, after the single test run; reads configs\label_exclusions_test.json -> experiments\sensitivity_test_v0.*
 report_facts_dev.py        Prints the facts quoted in Chapter 6 (confidence counts, c2 and c3 threshold sweeps). Read-only, no API calls.
 README.md                  Notes on this folder.
 
@@ -149,5 +152,5 @@ ORDER OF USE (from the script docstrings)
 1 Generate and audit tickets: generate_tickets.py -> audit_fit.py -> merge_v4.py -> validate_tickets.py
 2 Retrieval: build_index.py -> evaluate_retrieval.py
 3 Dev agent run: run_agent.py --split dev -> evaluate_agent.py --tune -> show_errors.py / show_detail.py / sensitivity_dev.py / report_facts_dev.py
-4 Before the test run: check_label_conflicts.py --splits test  (blind, takes about two days)
-5 Final runs, once each, with frozen thresholds: run_agent.py --split test --final ; run_agent.py --base data\tickets\gold\gold_v1 --split gold --final
+4 Before the test run: check_label_conflicts.py --splits dev,test ; label review of the test flags -> configs\label_exclusions_test.json (fixed before the test run)
+5 Final runs, once each, with frozen thresholds (after the test run: sensitivity_test.py): run_agent.py --split test --final ; run_agent.py --base data\tickets\gold\gold_v1 --split gold --final

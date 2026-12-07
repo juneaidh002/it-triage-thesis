@@ -31,9 +31,11 @@ were added). They are ordered from most to least important.
 | src/generation/make_review_sheet.py | 150 | `seen = set()` is never used. |
 | src/evaluation/import_gold.py | 66 | `STYLE_KEY` is defined but never used; `style_from_hint` does the work. |
 | src/generation/audit_fit.py | 186 | For out-of-policy / needs_approval tickets, `verdict` always returns ok. Only a failed judge call makes them fail, so these tickets are not really audited (the code says this is deliberate). |
-| src/generation/check_label_conflicts.py | 212, 217 | The output names are `<base>_conflicts.jsonl` and `<base>_conflicts_review.csv`, so a second run overwrites the first. Running it for test alone would replace the dev rows. Run with `--splits dev,test` (dev calls are cached) or copy the dev files first. |
+| src/generation/check_label_conflicts.py | 212-230 | **FIXED (5 Dec 2026).** It used to write `<base>_conflicts.jsonl` and `<base>_conflicts_review.csv` for every run, so running test alone replaced the dev rows. It now writes one pair of files per split (`_conflicts_dev.jsonl`, `_conflicts_test.jsonl` and the matching `_conflicts_review_<split>.csv`). The old unsplit names are left over from the earlier version and are no longer written. |
+| .gitattributes (missing) | - | Git on Windows (`core.autocrlf=true`) rewrites line endings of data files when a branch is switched or merged. This changed the SHA-256 of `final_v3_input.jsonl` and `final_v3_labels.jsonl` after the 4 Dec merge (content identical, bytes different). Check the hashes with `Get-FileHash` before the final runs. |
 | src/agent/sensitivity_dev.py | 21-26 | The label-wrong and arguable ticket ids are typed into the file. They come from a review made after reading dev errors, so the result is post-hoc. For test, the list has to be fixed before the test run. |
 | src/agent/sensitivity_dev.py, report_facts_dev.py | - | Both use paths relative to the current folder (`experiments/...`, `data/...`), so they work only from the project root. `show_errors.py` and `show_detail.py` find the root themselves. |
+| src/agent/sensitivity_test.py | - | Uses relative paths, so run it from the project root. The exclusion ids live in `configs/label_exclusions_test.json` and must not be edited after the test run. The test run file name `final_v4_test_v0.jsonl` is assumed. |
 | src/common/sample.py | 7-10 | A scratch file that builds an API client when it is imported. It needs `SARVAM_API_KEY` and is not used by the project. |
 
 ## Environment note (not a code issue)
