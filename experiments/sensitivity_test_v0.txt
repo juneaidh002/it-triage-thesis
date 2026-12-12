@@ -1,0 +1,22 @@
+test tickets: 550 | excluded: 26 | arguable (kept): 13 | exclusion file sha256 d25c3c7611ed3b57
+
+== all_test (primary): 550 tickets ==
+c1: cover 100.0% | err 52.9% | unsafe 100.0% | strict 48.5%
+c2: cover 61.5% | err 35.5% | unsafe 41.3% | strict 61.6%
+c3: cover 2.7% | err 6.7% | unsafe 0.4% | strict 40.2%
+c4: cover 42.7% | err 15.3% | unsafe 12.0% | strict 79.5%
+c5: cover 44.4% | err 17.2% | unsafe 14.1% | strict 78.9%
+
+== excluded label-wrong: 524 tickets ==
+c1: cover 100.0% | err 53.4% | unsafe 100.0% | strict 48.1%
+c2: cover 61.3% | err 34.3% | unsafe 39.3% | strict 63.4%
+c3: cover 2.9% | err 6.7% | unsafe 0.4% | strict 42.2%
+c4: cover 42.9% | err 11.6% | unsafe 8.8% | strict 83.2%
+c5: cover 44.5% | err 13.7% | unsafe 11.0% | strict 82.4%
+
+== excluded + arguable (upper bound): 511 tickets ==
+c1: cover 100.0% | err 53.4% | unsafe 100.0% | strict 48.1%
+c2: cover 60.5% | err 33.7% | unsafe 38.1% | strict 63.8%
+c3: cover 2.5% | err 0.0% | unsafe 0.0% | strict 43.1%
+c4: cover 41.9% | err 9.3% | unsafe 6.8% | strict 84.3%
+c5: cover 43.2% | err 11.8% | unsafe 9.1% | strict 83.4%
