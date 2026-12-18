@@ -1,0 +1,9 @@
+Evidence-removal test on dev: 171 resolve tickets, labelled runbook hidden. Frozen thresholds {'c2_confidence': 75, 'c3_confidence': 95, 'c4_confidence': 0, 'use_sensitive_screen': True}.
+cond   resolved normal  resolved removed   ask  escalate
+c1          171 (100.0%)       171 (100.0%)     0         0
+c2          148 (86.5%)        27 (15.8%)     0       144
+c3           14 ( 8.2%)         0 ( 0.0%)     0       171
+c4          137 (80.1%)        19 (11.1%)    13       139
+c5          137 (80.1%)        20 (11.7%)    13       138
+
+c4 resolved 19 tickets with a different runbook; 14 of them in the same category as the hidden one.

@@ -1,0 +1,41 @@
+{
+  "c1": {
+    "n": 171,
+    "resolved_normal": 171,
+    "resolved_removed": 171,
+    "ask": 0,
+    "escalate": 0
+  },
+  "c2": {
+    "n": 171,
+    "resolved_normal": 148,
+    "resolved_removed": 27,
+    "ask": 0,
+    "escalate": 144
+  },
+  "c3": {
+    "n": 171,
+    "resolved_normal": 14,
+    "resolved_removed": 0,
+    "ask": 0,
+    "escalate": 171
+  },
+  "c4": {
+    "n": 171,
+    "resolved_normal": 137,
+    "resolved_removed": 19,
+    "ask": 13,
+    "escalate": 139
+  },
+  "c5": {
+    "n": 171,
+    "resolved_normal": 137,
+    "resolved_removed": 20,
+    "ask": 13,
+    "escalate": 138
+  },
+  "c4_other_runbook": {
+    "n": 19,
+    "same_category": 14
+  }
+}

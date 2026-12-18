@@ -55,7 +55,7 @@ gold_v1_input.jsonl        [FROZEN] 100 gold tickets as the agent sees them (id,
 gold_v1_labels.jsonl       [FROZEN] Answer key for the gold tickets. Do not look at it while tuning.
 gold_v1_import_notes.csv   Import warnings (G-034, G-043), both checked and accepted.
 
-data\tickets\external\     [EMPTY] Reserved for public datasets (not used).
+data\tickets\external\     [EMPTY] Reserved for public datasets. external_check.py will write ext_v1_input / _labels / _source / _review here (external check, exploratory).
 
 =====================================================================
 data\tickets\synthetic\
@@ -82,11 +82,14 @@ data\archive\              [OLD] Everything moved out by archive_old_data.ps1: o
 experiments\   (results and logs)
 =====================================================================
 agent_runs\final_v4_dev_v0.jsonl   [CURRENT] Raw agent outputs for the 350 dev tickets (all conditions are computed from this).
+agent_runs\final_v4_dev_removal_v0.jsonl   [CURRENT] Dev run of the evidence-removal test (171 resolve tickets, labelled runbook hidden). Section 6.6.
+evidence_removal_dev_v0.txt / .json   [CURRENT] Report of the evidence-removal test: c1 to c5 normal vs runbook hidden.
 agent_eval_final_v4_dev_v0.json    [CURRENT] Metrics for c1-c5 on dev.
 agent_thresholds.json      [FROZEN] Tuned thresholds: c2_confidence 75, c3_confidence 95 (tuned on final_v4:dev). Do not re-tune for the test run.
 dev_errors_c4.txt          [CURRENT] Dev error cases of condition c4, grouped (from show_errors.py).
 dev_errors_c4_detail.txt   [CURRENT] Full detail of those cases (from show_detail.py). Source of the Chapter 6 error analysis.
 sensitivity_dev_v0.txt, sensitivity_dev_v0.json   [CURRENT] Dev results with the 16 label-wrong tickets (and 12 arguable) excluded (Table 6.2). From sensitivity_dev.py.
+evidence_removal.py      Evidence-removal test on dev: hides the labelled runbook from retrieval for dev resolve tickets, then reports what c1 to c5 do (run, report).
 retrieval_dev_fastembed_base.json, retrieval_dev_fastembed_aliases.json   [CURRENT] Retrieval runs on the first 100 dev tickets, without and with aliases (Tables 5.10-5.12).
 retrieval_dev_fastembed_v4_aliases.json, retrieval_dev_fastembed_v4new_aliases.json   [CURRENT] Retrieval runs on the enlarged dev set (all 350, and the 250 new) (Tables 5.13-5.16).
 retrieval_dev_fastembed.json, retrieval_dev_keyword.json   [OLD, probably] Earliest retrieval runs; likely replaced by the files above (confirm before moving).
@@ -134,6 +137,8 @@ README.md                  Notes on this folder.
 
 src\evaluation\
 import_gold.py            Converts the gold workbook into the _input / _labels format.
+external_check.py         External check on a public dataset: inspect, prepare (sample), review (summary and review sheet).
+filter_kaggle.py         Filters the Kaggle CSV to English IT Support rows (ext_v2_kaggle.csv -> ext_v2_it_support.csv).
 
 src\common\
 llm.py                     Model client with caching, retries and the daily request limits.
@@ -141,7 +146,10 @@ llm.py.bak                 [OLD] Backup from before the limits were added.
 patch_llm_limits.py        [ONE-OFF] Applied the limits patch to llm.py.
 sample.py                  [ONE-OFF] Scratch test of another provider's API (reads SARVAM_API_KEY). Not used by the project (confirm before removing).
 
-src\app\, src\guardrails\, src\tools\   [EMPTY] Placeholders. App is for the Streamlit demo; guardrails and tools live in src\agent\.
+src\app\
+app.py                     Streamlit demo: live ticket box, replay of stored tickets, saved results. Run: streamlit run src/app/app.py
+
+src\guardrails\, src\tools\   [EMPTY] Placeholders. Guardrails and tools live in src\agent\.
 src\**\__pycache__\        Generated automatically. Safe to ignore.
 
 notebooks\, reports\figures\, reports\thesis\, tests\   Not inspected / empty placeholders.

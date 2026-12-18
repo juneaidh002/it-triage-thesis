@@ -190,6 +190,8 @@ the labels, the dev run, the runbooks and `experiments/agent_thresholds.json`, a
 calls. It writes `experiments/sensitivity_dev_v0.txt` and `.json`. Run from the project root:
 `python src/agent/sensitivity_dev.py`.
 
+**`evidence_removal.py`**: Evidence-removal test, on the dev split only. `run` takes the dev tickets whose label is resolve with a runbook (171 in final_v4), hides that labelled runbook from retrieval (`exclude_runbooks`) and runs the normal agent on each ticket, writing `experiments/agent_runs/final_v4_dev_removal_v0.jsonl`. `report` applies c1 to c5 with the frozen thresholds and compares them with the normal dev run on the same tickets (resolved, ask, escalate), and counts how often c4 resolves with a different runbook. It writes `experiments/evidence_removal_dev_v0.txt` and `.json`. `run` makes up to 2 model calls per ticket (about 340 for all 171 tickets, against a daily limit of 450 for the agent role), and finished calls are cached, so re-run the same command to continue. Run from the project root: `python src/agent/evidence_removal.py run --limit 5`, then without `--limit`, then `python src/agent/evidence_removal.py report`. It never reads the test or gold splits. Reported in Section 6.6 of the report (c4 resolved 19 of 171 with the right runbook hidden, against 137 normally).
+
 **`sensitivity_test.py`**: The same re-scoring for the test run, run only after the single test run
 (`run_agent.py --split test --final`). It reads the exclusion list from `configs/label_exclusions_test.json`
 (26 label-wrong ids and 13 arguable ids, fixed on 7 Dec 2026 from ticket text and runbooks before the test
@@ -203,6 +205,17 @@ counts, the c2 and c3 threshold sweeps and the tickets where the evidence check 
 condition. It reads the dev run, the labels and the thresholds. It makes no API calls and writes nothing. Run
 from the project root: `python src/agent/report_facts_dev.py`.
 
+## src/app
+
+**`app.py`**: The Streamlit demo, with three tabs. **Try a ticket (live)**: type a subject and description (or pick
+an example) and run the real agent on it. It redacts personal data, screens the text, searches the runbooks, makes the
+decision call and the evidence check (2 model calls), and shows each step and the final action under c1 to c5 with the
+frozen thresholds. It needs the API key named for the agent role in `configs/models.yaml` (read from `.env`) and
+`data/index`; without them the tab shows a message instead. **Replay stored tickets**: browses stored tickets of dev,
+test and gold from `experiments/agent_runs/*.jsonl` with the same step-by-step view and an optional view of the
+expected label (no API calls). **Saved results**: the `agent_eval_*.json` tables. The condition decisions come from
+`conditions.decide()`. Run from the project root: `streamlit run src/app/app.py`.
+
 ## src/evaluation
 
 **`import_gold.py`**: Converts the hand-written gold-set workbook (the "Tickets" sheet) into the
@@ -212,3 +225,18 @@ reads the `.xlsx` file and `data/runbooks/`. It writes `<out>_input.jsonl`, `<ou
 `<out>_import_notes.csv`.
 Run: `python src/evaluation/import_gold.py --xlsx data/audits/gold_set_v1.xlsx --out data/tickets/gold/gold_v1`.
 It imports the shared rules from `src/generation/ticket_rules.py` and needs `openpyxl` installed.
+
+**`external_check.py`**: An exploratory check of the frozen agent on tickets from a public dataset (default
+`tasksource/it-support-tickets`, CC BY 4.0). It has three commands. `inspect` downloads the dataset and prints its
+splits and columns. `prepare` removes the ticket-system prefix, keeps English tickets (a simple common-word test), keeps at most 2
+tickets per template (same first 40 letters, so automated and form tickets do not dominate), draws a random sample with a fixed
+seed and writes `data/tickets/external/ext_v1_input.jsonl`, a stub `_labels.jsonl` (ids and the source category only,
+because `run_agent.py` needs a labels file) and `_source.csv`. `review` reads the stored run
+(`experiments/agent_runs/ext_v1_all_v0.jsonl`), applies c1 to c5 with the frozen thresholds, prints the share of
+resolve, ask and escalate per condition and the no-runbook and flag counts, and writes `ext_v1_review.csv` for the
+author's judgement. Between `prepare` and `review`, run
+`python src/agent/run_agent.py --base data/tickets/external/ext_v1 --split all --final`. It needs `pip install datasets`
+for the first two commands. Run from the project root. The external tickets have no ground-truth actions, so the
+result is reported separately from dev, test and gold and nothing is tuned on it.
+
+**`filter_kaggle.py`**: Reads the Kaggle support-ticket CSV `data/tickets/external/ext_v2_kaggle.csv` (columns subject, body, answer, type, queue, priority, language, version, tag_1 to tag_8), keeps rows with `language == 'en'` and `queue == 'IT Support'`, and saves them to `data/tickets/external/ext_v2_it_support.csv`. Run from the project root: `python src/evaluation/filter_kaggle.py`. It only filters; it does not sample or prepare tickets for the agent.
