@@ -168,6 +168,7 @@ def main():
     # Every change is recorded as a row for the changes CSV.
     changes = []
     def log(tid, change, detail):
+        """Record one change made to a ticket in the change log."""
         changes.append({"ticket_id": tid, "change": change, "detail": detail})
 
     # Step 3: default fields for every ticket.
@@ -182,6 +183,7 @@ def main():
             log(tid, "reinstated", "rejected by the fit audit in v1; reinstated because the second review dropped none of them")
 
     def need(ids, what):
+        """Return the ids that exist in the labels and warn about missing ones."""
         # Return only the ids that exist, and warn about typos or missing tickets.
         missing = [t for t in ids if t not in labels]
         if missing:

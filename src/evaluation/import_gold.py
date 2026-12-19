@@ -145,6 +145,7 @@ def main():
     # notes collect every problem found, with a level: ERROR, WARNING, REVIEW or info.
     inputs, labels, notes = [], [], []
     def note(tid, level, msg):
+        """Record one import note (ticket id, level, message) for the import report."""
         notes.append(dict(ticket_id=tid, level=level, note=msg))
 
     # Why rows were skipped, e.g. {'marked drop': 1, 'not written yet': 4}.

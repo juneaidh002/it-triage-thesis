@@ -173,6 +173,7 @@ data/tickets/    synthetic/, gold/, external/ data/index/      search index (reb
 configs/         agent.yaml, models.yaml      experiments/     runs, evaluations, cache, logs
 src/             common, generation, retrieval, agent, evaluation, app, guardrails, tools
 tests/           test_hitl.py                 reports/         thesis text and figures
+archive/         files not needed to run or reproduce the report (old versions, one-off scripts); nothing deleted
 ```
 
 ## 11. Rebuilding the data (not needed for the report)

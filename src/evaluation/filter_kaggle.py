@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
+    """Keep the English IT-support rows of the Kaggle csv and save them to the output csv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="data/tickets/external/ext_v2_kaggle.csv")
     ap.add_argument("--out", default="data/tickets/external/ext_v2_it_support.csv")

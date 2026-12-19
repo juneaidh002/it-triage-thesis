@@ -193,6 +193,7 @@ def main():
     # Recall of one variant for one kind of ticket at cut-off k, optionally on a subset.
     # Returns (recall, n). Example: 9 hits out of 10 -> (0.9, 10).
     def recall(v, kind, k, subset=None):
+        """Recall at k for one retrieval variant and ticket kind, with the number of tickets used."""
         sel = [x for x in rows if x["kind"] == kind and (subset is None or subset(x))]
         if not sel:
             return None, 0

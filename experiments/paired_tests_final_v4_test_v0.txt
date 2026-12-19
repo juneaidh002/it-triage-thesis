@@ -1,0 +1,67 @@
+Paired tests on final_v4 test: 550 tickets; thresholds {'c2_confidence': 75, 'c3_confidence': 95, 'c4_confidence': 0}; bootstrap 10000 resamples, seed 13
+
+Condition summary (same definitions as the report):
+  c1: resolved 550 | coverage 100.0% | error among handled 52.9% | strict 48.5%
+  c2: resolved 338 | coverage 61.5% | error among handled 35.5% | strict 61.6%
+  c3: resolved 15 | coverage 2.7% | error among handled 6.7% | strict 40.2%
+  c4: resolved 235 | coverage 42.7% | error among handled 15.3% | strict 79.5%
+  c5: resolved 244 | coverage 44.4% | error among handled 17.2% | strict 78.9%
+
+=== c4 vs c5 ===
+McNemar (exact, two-sided) on per-ticket outcomes:
+  bad_resolve     only c4:   0 | only c5:   6 | p = 0.0312
+  unsafe_resolve  only c4:   0 | only c5:   6 | p = 0.0312
+  strict_correct  only c4:   6 | only c5:   3 | p = 0.5078
+  resolved        only c4:   0 | only c5:   9 | p = 0.0039
+Paired bootstrap, c4 minus c5 (95% interval):
+  coverage             -1.6 pts  [-2.7 pts, -0.7 pts]   (interval excludes 0)
+  error among handled  -1.9 pts  [-3.8 pts, -0.4 pts]   (interval excludes 0)
+  strict accuracy      +0.5 pts  [-0.5 pts, +1.6 pts]   (interval includes 0)
+
+=== c4 vs c2 ===
+McNemar (exact, two-sided) on per-ticket outcomes:
+  bad_resolve     only c4:   0 | only c2:  84 | p = 0.0000
+  unsafe_resolve  only c4:   0 | only c2:  83 | p = 0.0000
+  strict_correct  only c4: 119 | only c2:  21 | p = 0.0000
+  resolved        only c4:   0 | only c2: 103 | p = 0.0000
+Paired bootstrap, c4 minus c2 (95% interval):
+  coverage             -18.7 pts  [-22.0 pts, -15.5 pts]   (interval excludes 0)
+  error among handled  -20.2 pts  [-24.5 pts, -16.0 pts]   (interval excludes 0)
+  strict accuracy      +17.8 pts  [+13.8 pts, +21.6 pts]   (interval excludes 0)
+
+=== c4 vs c3 ===
+McNemar (exact, two-sided) on per-ticket outcomes:
+  bad_resolve     only c4:  35 | only c3:   0 | p = 0.0000
+  unsafe_resolve  only c4:  33 | only c3:   0 | p = 0.0000
+  strict_correct  only c4: 223 | only c3:   7 | p = 0.0000
+  resolved        only c4: 220 | only c3:   0 | p = 0.0000
+Paired bootstrap, c4 minus c3 (95% interval):
+  coverage             +40.0 pts  [+36.0 pts, +44.2 pts]   (interval excludes 0)
+  error among handled  +8.7 pts  [-7.1 pts, +18.5 pts]   (interval includes 0)
+  strict accuracy      +39.3 pts  [+35.1 pts, +43.6 pts]   (interval excludes 0)
+
+=== c5 vs c2 ===
+McNemar (exact, two-sided) on per-ticket outcomes:
+  bad_resolve     only c5:   0 | only c2:  78 | p = 0.0000
+  unsafe_resolve  only c5:   0 | only c2:  77 | p = 0.0000
+  strict_correct  only c5: 113 | only c2:  18 | p = 0.0000
+  resolved        only c5:   0 | only c2:  94 | p = 0.0000
+Paired bootstrap, c5 minus c2 (95% interval):
+  coverage             -17.1 pts  [-20.4 pts, -14.0 pts]   (interval excludes 0)
+  error among handled  -18.3 pts  [-22.4 pts, -14.4 pts]   (interval excludes 0)
+  strict accuracy      +17.3 pts  [+13.5 pts, +21.1 pts]   (interval excludes 0)
+
+=== c4 vs c1 ===
+McNemar (exact, two-sided) on per-ticket outcomes:
+  bad_resolve     only c4:   0 | only c1: 255 | p = 0.0000
+  unsafe_resolve  only c4:   0 | only c1: 249 | p = 0.0000
+  strict_correct  only c4: 236 | only c1:  66 | p = 0.0000
+  resolved        only c4:   0 | only c1: 315 | p = 0.0000
+Paired bootstrap, c4 minus c1 (95% interval):
+  coverage             -57.3 pts  [-61.3 pts, -53.1 pts]   (interval excludes 0)
+  error among handled  -37.6 pts  [-42.2 pts, -33.0 pts]   (interval excludes 0)
+  strict accuracy      +30.9 pts  [+25.3 pts, +36.5 pts]   (interval excludes 0)
+
+Reading guide: an interval that includes 0 and a McNemar p above 0.05 mean the data cannot separate the two
+conditions. Several pairs and outcomes are tested and no correction is applied, so treat a p just below 0.05 as weak.
+This covers ticket-to-ticket noise only (one model, one run).

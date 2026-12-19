@@ -15,7 +15,9 @@ from tools import ToolEnv
 BASE = 'data/tickets/synthetic/final_v4'
 RUN = 'experiments/agent_runs/final_v4_dev_v0.jsonl'
 
-def ids(s): return {"T-" + x for x in s.split()}
+def ids(s):
+    """Turn a string of ticket numbers into a set of ticket ids (T-<number>)."""
+    return {"T-" + x for x in s.split()}
 
 # Manual label review (post-hoc, made after seeing dev errors; text-only rule)
 RESOLVE_COND_STATED = ids("S11-0089 S12-0014 S12-0071 S13-0163 S13-0265 S13-0282 S14-0151 S14-0267 S14-0348")

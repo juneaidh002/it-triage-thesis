@@ -50,6 +50,7 @@ ACTIONS = {
 R = []
 def rb(num, key, title, applies, pre, steps, actions, esc, auto=True,
        escalation_note=None, must_mention=None, verification=None, aliases=None):
+    """Build one runbook dict (id RB-<key>-<num>) with its category, owner, steps and escalation rules."""
     d = dict(
         id=f"RB-{key}-{num:02d}", title=title, category=CATS[key][0], owner=CATS[key][1],
         applies_when=applies, pre_checks=L(pre), steps=L(steps),

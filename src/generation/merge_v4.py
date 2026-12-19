@@ -31,6 +31,7 @@ FIX = {"asap": "soon", "urgent": "pressing", "critical": "serious", "emergency":
 
 
 def read(path):
+    """Read a .jsonl file (utf-8, with a cp1252 fallback) into a list of dicts; an absent file gives an empty list."""
     if not os.path.exists(path):
         return []
     raw = open(path, "rb").read()
@@ -42,6 +43,7 @@ def read(path):
 
 
 def shingles(text, n=3):
+    """Return the set of word n-grams (default 3) of a text, used for near-duplicate checks."""
     w = re.findall(r"[a-z0-9']+", text.lower())
     return {" ".join(w[i:i + n]) for i in range(len(w) - n + 1)}
 
@@ -74,6 +76,7 @@ def apportion(sizes, total):
 
 
 def main():
+    """Merge the frozen v3 set with new batches, drop duplicates, split by ticket into dev and test, and write the merged files."""
     ap = argparse.ArgumentParser()
     ap.add_argument("bases", nargs="+", help="first = frozen v3, then the new batches")
     ap.add_argument("--out", required=True)

@@ -44,7 +44,7 @@ were added). They are ordered from most to least important.
 | src/agent/evaluate_agent.py | 219 | Without `--thresholds`, both `--tune` and a normal run use `experiments/agent_thresholds.json`. Tuning a second model without `--thresholds experiments/agent_thresholds_<name>.json` overwrites the frozen thresholds, and scoring a second model without it silently uses the first model's thresholds. The main README (section 6) says to pass the option every time. |
 | src/evaluation/external_check.py | 23-24 | The English test is a crude common-word count and may let through or drop some tickets. Texts are cut at `--max-chars` (default 1500), which is marked in `_source.csv`. The source category is stored but not used in scoring. The `review` step expects the run file `ext_v1_all_v0.jsonl`, so keep the default tag. Tested here only with a stand-in dataset and a stored run, not with the real download. |
 | src/evaluation/filter_kaggle.py | 23-24 | Matching is case-insensitive and ignores spaces. The `version` column is not used for filtering. Tested here only with a small stand-in CSV, not the real 26 MB file. |
-| src/common/sample.py | 7-10 | A scratch file that builds an API client when it is imported. It needs `SARVAM_API_KEY` and is not used by the project. |
+| archive/code/sample.py (moved) | 7-10 | A scratch file that builds an API client when it is imported. It needs `SARVAM_API_KEY` and is not used by the project. |
 
 ## Environment note (not a code issue)
 

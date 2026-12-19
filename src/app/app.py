@@ -4,7 +4,14 @@ Purpose
     Tab 1 (live): type a ticket and run the real agent on it (redaction, screens, retrieval, decision call,
     evidence check), then see the final action under each of the five conditions (c1 to c5).
     Tab 2 (replay): browse stored tickets of dev, test and gold with the same step-by-step view and an optional
-    view of the expected label. Tab 3: the saved evaluation tables.
+    view of the expected label. Tab 3: the saved evaluation tables. Tab 4: the human review queue and audit log.
+
+    Multi-turn and human in the loop (live tab only; a demonstration, not part of the evaluation): when the full
+    system (c4) asks a clarifying question, the user can answer it and the agent runs again on the ticket plus the
+    reply (at most hitl.MAX_ROUNDS questions, then a person takes over). Tool calls that need approval wait for a
+    person to approve or reject them. Escalated tickets go to the review queue, where a person records a decision.
+    The user can give feedback on the outcome. Every step is written to experiments/demo_audit_log.jsonl.
+    The helper logic is in src/app/hitl.py; agent.py and conditions.py are not changed.
 
 Inputs
     Live tab: configs/agent.yaml, configs/models.yaml (role agent), the API key named there (read from .env or the
@@ -31,8 +38,9 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("agent", "retrieval", "common"):
+for p in ("agent", "retrieval", "common", "app"):
     sys.path.insert(0, str(ROOT / "src" / p))
+import hitl                                 # noqa: E402  (multi-turn and human-in-the-loop helpers)
 from chunking import load_runbooks          # noqa: E402
 from conditions import CONDITIONS, DEFAULT_THRESHOLDS, decide   # noqa: E402
 from tools import ToolEnv                   # noqa: E402
@@ -68,7 +76,15 @@ EXAMPLES = [
 ]
 
 
+# A made-up user reply for the ambiguous example, so the multi-turn step can be shown without typing (simulated user).
+SAMPLE_REPLIES = {
+    "slow": "It freezes completely for a few minutes, several times a day, mostly when I have many browser tabs open.",
+}
+RERUN = getattr(st, "rerun", None) or st.experimental_rerun
+
+
 def read_jsonl(rel):
+    """Read a .jsonl file (path relative to the project root) into a list of dicts."""
     with open(ROOT / rel, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
@@ -115,10 +131,12 @@ def load_split(split):
 
 
 def pct(x):
+    """Format a fraction as a percentage with one decimal, or 'n/a' when it is None."""
     return "n/a" if x is None else f"{x:.1%}"
 
 
 def final_actions(rec, runbooks, env, thr):
+    """Apply conditions.decide() for c1 to c5 to one stored or live record; the same function the evaluation uses."""
     return {c: decide(rec, c, thr, runbooks, env) for c in CONDITIONS}
 
 
@@ -199,9 +217,11 @@ def show_record(ticket, rec, runbooks, env, thr, label=None):
 
 
 def set_example(i):
+    """Fill the live-tab subject and description from example i and clear the previous run and conversation."""
     st.session_state["live_subject"] = EXAMPLES[i][1]
     st.session_state["live_body"] = EXAMPLES[i][2]
     st.session_state.pop("live_rec", None)
+    st.session_state.pop("conv", None)
 
 
 st.set_page_config(page_title="IT triage agent demo", layout="wide")
@@ -210,12 +230,44 @@ st.caption("A retrieval-augmented agent that resolves, asks for more information
            "All tools are simulated.")
 
 runbooks, env, thr = load_static()
-tab_live, tab_view, tab_res = st.tabs(["Try a ticket (live)", "Replay stored tickets", "Saved results"])
+tab_live, tab_view, tab_res, tab_hr = st.tabs(["Try a ticket (live)", "Replay stored tickets", "Saved results",
+                                               "Human review (demo)"])
 
 # ------------------------------------------------------------------ live tab
+def run_round(conv, agent, reply=None):
+    """Run the agent for the next round of a live conversation and store the record.
+
+    Args:
+        conv: the conversation dict in session state; agent: TriageAgent; reply: the user's answer to the last question.
+    Returns:
+        None (raises RuntimeError / other errors for the caller to show).
+    Example:
+        run_round(conv, agent)  # round 1;  run_round(conv, agent, "Outlook") # round 2
+    """
+    if reply is not None:
+        conv["rounds"][-1]["reply"] = reply
+    ticket = hitl.combine_ticket(conv["subject"], conv["body"], conv["rounds"])
+    ticket["ticket_id"] = "LIVE"
+    rec = agent.run_ticket(ticket)
+    acts = final_actions(rec, runbooks, env, thr)
+    c4 = acts["c4"]
+    q = (rec["agent_out"] or {}).get("question") if c4["action"] == "ask_info" else None
+    conv["rounds"].append(dict(rec=rec, ticket=dict(subject=ticket["subject"], body=ticket["body"]), question=q, reply=None))
+    hitl.audit("agent_round", conv=conv["id"], round=len(conv["rounds"]), text_redacted=rec.get("query"),
+               c4_action=c4["action"], why=c4["why"], runbook=c4["runbook_id"],
+               confidence=(rec["agent_out"] or {}).get("resolution_confidence"))
+
+
+def set_approval(conv, tool, value):
+    """Button callback: a person approves or rejects one tool call."""
+    conv["approvals"][tool] = value
+    hitl.audit("tool_approval", conv=conv["id"], tool=tool, decision=value)
+
+
 with tab_live:
     st.write("Type a ticket and run the agent. It redacts personal data, screens the text, searches the 40 runbooks, "
-             "asks the model for a decision, and checks the draft against the runbook.")
+             "asks the model for a decision, and checks the draft against the runbook. If the full system asks a "
+             "question, you can answer it. Tool calls that need approval wait for a person.")
     agent_info, agent_error = None, None
     try:
         agent_info = load_agent()
@@ -227,7 +279,7 @@ with tab_live:
         st.error(f"No API key found. Put {agent_info[2]} in the .env file in the project root (or set it in the "
                  "shell), then restart the app.")
     else:
-        st.caption(f"Agent model: {agent_info[1]}. Each new ticket makes 2 model calls (about 10 to 20 seconds). "
+        st.caption(f"Agent model: {agent_info[1]}. Each new round makes 2 model calls (about 10 to 20 seconds). "
                    "Do not type confidential data.")
         st.markdown("**Examples**")
         cols = st.columns(len(EXAMPLES))
@@ -241,20 +293,99 @@ with tab_live:
             if not (subj or body):
                 st.warning("Type a subject or a description first.")
             else:
+                conv = dict(id=hitl.new_id(), subject=subj, body=body, rounds=[], approvals={}, feedback=False,
+                            sample=SAMPLE_REPLIES.get(subj.lower()) if body == EXAMPLES[1][2] else None)
                 try:
+                    hitl.audit("ticket_started", conv=conv["id"])
                     with st.spinner("Running the agent..."):
-                        rec = agent_info[0].run_ticket({"ticket_id": "LIVE", "subject": subj, "body": body})
-                    st.session_state["live_rec"] = (rec, {"subject": subj, "body": body})
+                        run_round(conv, agent_info[0])
+                    st.session_state["conv"] = conv
                 except RuntimeError as e:            # daily request budget used up
                     st.error(f"Stopped: {e}")
                 except Exception as e:               # network or provider error
                     st.error(f"The model call failed: {type(e).__name__}: {str(e)[:300]}")
-        if "live_rec" in st.session_state:
-            rec, tk = st.session_state["live_rec"]
-            tokens = sum((u.get("input_tokens") or 0) + (u.get("output_tokens") or 0) for u in rec["usage"].values())
-            secs = sum((u.get("latency_s") or 0) for u in rec["usage"].values())
-            st.caption(f"Tokens used: {tokens}. Model time: {secs:.1f} s.")
-            show_record(tk, rec, runbooks, env, thr)
+        conv = st.session_state.get("conv")
+        if conv:
+            rounds = conv["rounds"]
+            last = rounds[-1]
+            dec = final_actions(last["rec"], runbooks, env, thr)["c4"]
+            code, text = hitl.outcome(dec, env, conv["approvals"], len(rounds))
+
+            st.markdown("### Conversation")
+            with st.chat_message("user"):
+                st.markdown(f"**{conv['subject'] or '(no subject)'}**  \n{conv['body']}")
+            for rd in rounds:
+                if rd["question"]:
+                    with st.chat_message("assistant"):
+                        st.write(rd["question"])
+                if rd.get("reply"):
+                    with st.chat_message("user"):
+                        st.write(rd["reply"])
+
+            for i, rd in enumerate(rounds, 1):
+                rec = rd["rec"]
+                tokens = sum((u.get("input_tokens") or 0) + (u.get("output_tokens") or 0) for u in rec["usage"].values())
+                secs = sum((u.get("latency_s") or 0) for u in rec["usage"].values())
+                with st.expander(f"Round {i}: what the agent did ({tokens} tokens, {secs:.1f} s)", expanded=(i == len(rounds))):
+                    show_record(rd["ticket"], rec, runbooks, env, thr)
+
+            st.markdown("### Outcome (full system, c4)")
+            (st.success if code == "resolved" else st.warning)(text)
+            if dec["action"] == "resolve":
+                st.dataframe(pd.DataFrame(hitl.tool_rows(dec, env, conv["approvals"])), hide_index=True)
+                for tool in hitl.approval_tools(dec, env):
+                    if conv["approvals"].get(tool) is None:
+                        a1, a2, a3 = st.columns([2, 1, 1])
+                        a1.write(f"A person must approve `{tool}`: {env.tools[tool]['description']}")
+                        a2.button("Approve", key=f"ap_{conv['id']}_{tool}", on_click=set_approval, args=(conv, tool, "approved"))
+                        a3.button("Reject", key=f"rj_{conv['id']}_{tool}", on_click=set_approval, args=(conv, tool, "rejected"))
+            if code == "waiting_user":
+                st.markdown("**The agent needs more details. Answer its question:**")
+                key = f"reply_{conv['id']}_{len(rounds)}"
+                if conv.get("sample") and key not in st.session_state:
+                    st.session_state[key] = conv["sample"]
+                st.text_area("Your reply", key=key, height=80)
+                if st.button("Send reply", key=f"send_{key}", type="primary"):
+                    reply = st.session_state.get(key, "").strip()
+                    if not reply:
+                        st.warning("Type a reply first.")
+                    else:
+                        try:
+                            with st.spinner("Running the agent again with your reply..."):
+                                run_round(conv, agent_info[0], reply)
+                            RERUN()
+                        except RuntimeError as e:
+                            st.error(f"Stopped: {e}")
+                        except Exception as e:
+                            st.error(f"The model call failed: {type(e).__name__}: {str(e)[:300]}")
+
+            # Tickets that need a person go to the review queue (one entry per conversation, updated as it changes).
+            item = hitl.queue_item(conv["id"], code, dec, last["rec"], runbooks, last["ticket"]["subject"], last["ticket"]["body"])
+            queue = st.session_state.setdefault("queue", {})
+            if item and conv["id"] not in queue:
+                queue[conv["id"]] = item
+                hitl.audit("queued", conv=conv["id"], outcome=code, why=dec["why"], owner=item["owner"])
+            elif conv["id"] in queue:
+                queue[conv["id"]]["outcome"] = code
+                if code == "resolved" and queue[conv["id"]]["status"] == "open":
+                    queue[conv["id"]]["status"] = "closed (approved by a person)"
+            if conv["id"] in queue:
+                st.info(f"This ticket is in the review queue (team: {queue[conv['id']]['owner']}). Open the tab "
+                        "'Human review (demo)' to record a person's decision.")
+            if code != "waiting_user":
+                with st.expander("Give feedback on this outcome"):
+                    if conv["feedback"]:
+                        st.success("Feedback saved in the audit log.")
+                    else:
+                        right = st.radio("Was the outcome right?", ["Yes", "No"], horizontal=True, key=f"fb_r_{conv['id']}")
+                        better = st.selectbox("What should have happened?", ["resolve", "ask_info", "escalate"],
+                                              key=f"fb_a_{conv['id']}", disabled=(right == "Yes"))
+                        note = st.text_input("Comment (optional)", key=f"fb_n_{conv['id']}")
+                        if st.button("Save feedback", key=f"fb_b_{conv['id']}"):
+                            hitl.audit("feedback", conv=conv["id"], outcome=code, right=(right == "Yes"),
+                                       better_action=None if right == "Yes" else better, comment=note)
+                            conv["feedback"] = True
+                            RERUN()
 
 # ------------------------------------------------------------------ replay tab
 with tab_view:
@@ -300,3 +431,34 @@ with tab_res:
         st.dataframe(pd.DataFrame(rows), hide_index=True)
     st.caption("Small numbers of resolved tickets (for example c3) make the error rate unreliable. "
                "The target was 5% error among handled tickets.")
+
+# ------------------------------------------------------------------ human review tab
+with tab_hr:
+    st.subheader("Human review queue (demo)")
+    st.caption("Tickets from the live tab that need a person: escalations, rejected approvals and tickets the agent could "
+               "not settle within the question limit. The queue lives in this browser session. The audit log below is a "
+               "file and keeps the decisions. Everything is simulated.")
+    queue = st.session_state.get("queue", {})
+    if not queue:
+        st.info("The queue is empty. Run a ticket in the live tab that gets escalated (for example the parking example).")
+    for cid, it in queue.items():
+        with st.expander(f"{it['subject'] or '(no subject)'}  |  {it['outcome']}  |  team {it['owner']}  |  {it['status']}"):
+            st.write(it["body"])
+            st.caption(f"Reason code: {it['why']} | closest runbook: {it['runbook'] or 'none'} | model confidence: {it['confidence']}")
+            if it["draft_steps"]:
+                st.markdown("**The agent's draft steps (not applied)**\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(it["draft_steps"], 1)))
+            if it["status"] == "open":
+                choice = st.radio("Decision", hitl.REVIEW_CHOICES, key=f"rv_c_{cid}")
+                note = st.text_input("Note", key=f"rv_n_{cid}")
+                if st.button("Record decision", key=f"rv_b_{cid}"):
+                    it.update(status="reviewed", review_choice=choice, review_note=note)
+                    hitl.audit("review", conv=cid, outcome=it["outcome"], decision=choice, note=note)
+                    RERUN()
+            elif it["review_choice"]:
+                st.success(f"Decision: {it['review_choice']}" + (f" | note: {it['review_note']}" if it["review_note"] else ""))
+    with st.expander("Audit log (last 50 events, file experiments/demo_audit_log.jsonl)"):
+        rows = hitl.read_audit(last=50)
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True)
+        else:
+            st.write("No events yet.")

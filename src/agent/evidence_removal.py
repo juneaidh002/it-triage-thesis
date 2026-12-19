@@ -45,10 +45,12 @@ CONDS = ["c1", "c2", "c3", "c4", "c5"]
 
 
 def out_path(base):
+    """Path of the run file written by the removal test (kept apart from the normal dev run)."""
     return os.path.join(ROOT, "experiments", "agent_runs", f"{os.path.basename(base)}_dev_removal_v0.jsonl")
 
 
 def run(a):
+    """Re-run the agent on dev 'resolve' tickets with the correct runbook hidden from retrieval, and save the records."""
     with open(a.config, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     runbooks = {r["id"]: r for r in load_runbooks(os.path.join(ROOT, "data", "runbooks"))}
@@ -83,6 +85,7 @@ def run(a):
 
 
 def report(a):
+    """Compare normal and removed-runbook runs under c1 to c5, print the table and save the .txt and .json results."""
     runbooks = {r["id"]: r for r in load_runbooks(os.path.join(ROOT, "data", "runbooks"))}
     env = ToolEnv(os.path.join(ROOT, "data", "taxonomy", "actions.yaml"))
     with open(os.path.join(ROOT, "experiments", "agent_thresholds.json"), encoding="utf-8") as f:

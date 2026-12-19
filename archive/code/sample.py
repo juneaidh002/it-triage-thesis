@@ -16,6 +16,7 @@ MODEL_NAME = "qwen38-27b"
 
 
 def generate_response(prompt: str, system_prompt: str = "You are a helpful AI assistant."):
+    """Send one prompt to the configured chat model and return its reply text (small connection test)."""
 
     try:
         response = client.chat.completions.create(

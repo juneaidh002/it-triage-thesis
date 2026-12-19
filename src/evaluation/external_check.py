@@ -54,6 +54,7 @@ def looks_english(text, min_hits=2, min_share=0.15):
 
 
 def pick_columns(columns, text_col=None, label_col=None):
+    """Find the text and label columns of the external dataset from known names, or exit with a hint."""
     t = text_col or next((c for c in TEXT_CANDIDATES if c in columns), None)
     lab = label_col or next((c for c in LABEL_CANDIDATES if c in columns), None)
     if t is None:
@@ -99,12 +100,14 @@ def build_sample(rows, text_col, label_col, n, seed, max_chars):
 
 
 def write_jsonl(path, rows):
+    """Write a list of dicts to a .jsonl file, one JSON object per line."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
 def load_hf(name):
+    """Load a Hugging Face dataset by name, or exit with an install hint if 'datasets' is missing."""
     try:
         from datasets import load_dataset
     except ImportError:
@@ -113,6 +116,7 @@ def load_hf(name):
 
 
 def cmd_inspect(a):
+    """Command 'inspect': print the splits, columns and first row of the dataset."""
     ds = load_hf(a.dataset)
     print(ds)
     for split, d in ds.items():
@@ -121,6 +125,7 @@ def cmd_inspect(a):
 
 
 def cmd_prepare(a):
+    """Command 'prepare': sample public tickets and write the _input, _labels and _source files."""
     ds = load_hf(a.dataset)
     split = a.split or next(iter(ds))
     d = ds[split]
@@ -142,6 +147,7 @@ def cmd_prepare(a):
 
 
 def cmd_review(a):
+    """Command 'review': read the agent run on the external tickets and write the review sheet and summary."""
     for p in ("agent", "retrieval", "common"):
         sys.path.insert(0, str(ROOT / "src" / p))
     from chunking import load_runbooks
@@ -192,6 +198,7 @@ def cmd_review(a):
 
 
 def main():
+    """Parse the command line and run the chosen command (inspect, prepare or review)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("inspect", "prepare"):

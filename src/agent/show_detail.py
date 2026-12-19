@@ -34,6 +34,7 @@ if os.path.exists(tp):
     thr.update(json.load(open(tp, encoding="utf-8"))["thresholds"])
 
 def esc_conditions(rb):
+    """Return the escalation-related fields of a runbook, or an empty dict if there is no runbook."""
     return {k: v for k, v in (rb or {}).items() if "escal" in k.lower()}
 
 lines = []

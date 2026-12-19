@@ -395,6 +395,7 @@ def make_followup(it, subject, body, models):
             f"The real problem is: {tgt['title']}. Typical situation: {tgt['applies_when']}.\n"
             f"Tone: {it['tone']}. Writer: {it['persona']}.")
     def parse(t):
+        """Parse the model's JSON reply and return the 'reply' text; raise on an empty reply so the call is retried."""
         # Same clean-up as parse_json, but reads the "reply" key and rejects empty replies,
         # so ask_json retries instead of saving a useless answer.
         t = re.sub(r"^```(?:json)?|```$", "", t.strip(), flags=re.M).strip()

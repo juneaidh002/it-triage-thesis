@@ -33,12 +33,12 @@ is cached in `experiments/llm_cache/` with its token count and latency, and real
 counted per day in `experiments/usage_<date>.json`. API keys come from `.env`.
 Run: `python src/common/llm.py --check` (prints the role table; makes no API calls).
 
-**`patch_llm_limits.py`**: One-off helper that adds the rate-limit and daily-budget guards to an
+**`patch_llm_limits.py`** (moved to `archive/code/`): One-off helper that adds the rate-limit and daily-budget guards to an
 older `llm.py`. It reads and writes `src/common/llm.py` and keeps a `.bak` copy. The current code is
 already patched, so it prints "Nothing to do".
 Run: `python src/common/patch_llm_limits.py`.
 
-**`sample.py`**: A scratch test of another provider's API (Sarvam AI) through the `openai` client. It
+**`sample.py`** (moved to `archive/code/`): A scratch test of another provider's API (Sarvam AI) through the `openai` client. It
 reads `SARVAM_API_KEY` from `.env`. Nothing in the project imports it and the thesis does not use it.
 
 ## src/generation

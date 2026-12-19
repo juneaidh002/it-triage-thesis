@@ -139,6 +139,7 @@ class Redactor:
 
         # Keep the match if its first word is a stop word ("I am Locked out" stays as it is).
         def name_after(m):
+            """Replace the name after a cue such as 'my name is', unless the first word is a common word (NAME_STOP)."""
             first = m.group(1).split()[0].lower()
             return m.group(0) if first in NAME_STOP else m.group(0).replace(m.group(1), self._tag("NAME", m.group(1)), 1)
         s = NAME_AFTER.sub(name_after, s)
