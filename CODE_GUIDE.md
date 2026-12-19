@@ -205,16 +205,46 @@ counts, the c2 and c3 threshold sweeps and the tickets where the evidence check 
 condition. It reads the dev run, the labels and the thresholds. It makes no API calls and writes nothing. Run
 from the project root: `python src/agent/report_facts_dev.py`.
 
+**`paired_tests.py`**: Paired significance tests between conditions on a stored run (read-only, no API calls). For each
+pair (default c4-c5, c4-c2, c4-c3, c5-c2, c4-c1; `--pairs all` for every pair) it runs an exact McNemar test on per-ticket
+outcomes (bad resolve, unsafe resolve, strict correct, resolved) and a paired bootstrap (whole tickets resampled, 10,000
+times, seed 13) of the difference in coverage, error among handled and strict accuracy. It first checks that its per-ticket
+counts equal those of `evaluate_agent.metrics`. Writes `experiments/paired_tests_<base>_<split>_<tag>.txt` and `.json`.
+`--drop-label-wrong` drops the test tickets of `configs/label_exclusions_test.json` first. Run from the project root:
+`python src/agent/paired_tests.py --base data/tickets/synthetic/final_v4 --split test`. It never tunes anything.
+
+**`list_bad_resolves.py`**: Lists the tickets where one condition (default c4) resolved and was wrong, split into "unsafe"
+(resolving was not acceptable) and "wrong" (the runbook or a tool differed from the label). Each row has the ticket text,
+the label (expected action, runbook or target, candidate runbooks, the simulated follow-up reply), the model's runbook and
+how it relates to the label (target, other candidate, outside the candidates), confidence, the evidence-check result, the
+c5 action, whether the ticket is in the label-exclusion file, and two blank columns (`my_verdict`, `my_reason`) for a manual
+re-check. Writes `experiments/bad_resolves_<cond>_<base>_<split>_<tag>[_<scenario>].csv` (opens in Excel) and a `.txt` with one
+readable card per ticket. Read-only. Run: `python src/agent/list_bad_resolves.py --base data/tickets/synthetic/final_v4
+--split test --scenario confusable`.
+
 ## src/app
 
-**`app.py`**: The Streamlit demo, with three tabs. **Try a ticket (live)**: type a subject and description (or pick
+**`app.py`**: The Streamlit demo, with four tabs. **Try a ticket (live)**: type a subject and description (or pick
 an example) and run the real agent on it. It redacts personal data, screens the text, searches the runbooks, makes the
-decision call and the evidence check (2 model calls), and shows each step and the final action under c1 to c5 with the
-frozen thresholds. It needs the API key named for the agent role in `configs/models.yaml` (read from `.env`) and
-`data/index`; without them the tab shows a message instead. **Replay stored tickets**: browses stored tickets of dev,
-test and gold from `experiments/agent_runs/*.jsonl` with the same step-by-step view and an optional view of the
-expected label (no API calls). **Saved results**: the `agent_eval_*.json` tables. The condition decisions come from
-`conditions.decide()`. Run from the project root: `streamlit run src/app/app.py`.
+decision call and the evidence check (2 model calls per round), and shows each step and the final action under c1 to c5
+with the frozen thresholds. If the full system (c4) asks a clarifying question, a reply box appears: the reply is added
+to the ticket text and the agent runs again (at most `hitl.MAX_ROUNDS` = 2 questions, then a person takes over). Tool
+calls that need approval wait for an Approve or Reject click. After the outcome the user can give feedback. It needs the
+API key named for the agent role in `configs/models.yaml` (read from `.env`) and `data/index`; without them the tab shows a
+message instead. **Replay stored tickets**: browses stored tickets of dev, test and gold from `experiments/agent_runs/*.jsonl`
+with the same step-by-step view and an optional view of the expected label (no API calls). **Saved results**: the
+`agent_eval_*.json` tables. **Human review (demo)**: the queue of tickets that need a person (escalations, rejected
+approvals, tickets still unsettled after the question limit), where a person records a decision and a note, and the last 50
+events of the audit log. The condition decisions come from `conditions.decide()`. The multi-turn and approval steps are a
+demonstration only; the evaluation scores one round per ticket. Run from the project root: `streamlit run src/app/app.py`.
+
+**`hitl.py`**: The logic behind the multi-turn and human-in-the-loop steps of the demo, with no Streamlit and no model
+calls. `combine_ticket` adds each question and reply to the ticket text for the next round; `approval_tools` and
+`tool_rows` find the tool calls that need approval (from `requires_approval` in `data/taxonomy/actions.yaml`) and give
+each a status; `outcome` returns the end state (resolved, waiting for approval, approval rejected, waiting for the user,
+escalated, escalated after too many questions); `queue_item` builds the review-queue entry (the owner team comes from the
+runbook); `audit` and `read_audit` append to and read `experiments/demo_audit_log.jsonl` (redacted text only; the file is
+git-ignored; a write error never stops the demo). It is imported, not run. Tests: `python tests/test_hitl.py`.
 
 ## src/evaluation
 
@@ -240,3 +270,9 @@ for the first two commands. Run from the project root. The external tickets have
 result is reported separately from dev, test and gold and nothing is tuned on it.
 
 **`filter_kaggle.py`**: Reads the Kaggle support-ticket CSV `data/tickets/external/ext_v2_kaggle.csv` (columns subject, body, answer, type, queue, priority, language, version, tag_1 to tag_8), keeps rows with `language == 'en'` and `queue == 'IT Support'`, and saves them to `data/tickets/external/ext_v2_it_support.csv`. Run from the project root: `python src/evaluation/filter_kaggle.py`. It only filters; it does not sample or prepare tickets for the agent.
+
+## tests
+
+**`test_hitl.py`**: Plain tests (no pytest needed) for `src/app/hitl.py`: building the ticket text for the next round,
+finding tool calls that need approval, the outcome states, the review-queue entry and the audit log (including a write
+that fails). Run from the project root: `python tests/test_hitl.py`. It uses only the standard library and `data/taxonomy/actions.yaml`.

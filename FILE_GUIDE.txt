@@ -6,11 +6,12 @@ Purposes marked (inferred) come from the file name only, not from reading the fi
 =====================================================================
 ROOT
 =====================================================================
-README.md                  Project overview and how to run.
+README.md                  Project overview, setup, the full pipeline with commands, how to reproduce the report numbers, how to try another agent model, and how to use the demo.
+PROJECT_STATE.md           Restart note: what the project is, what is frozen, the results, the standing rules, what is still open. Read this first in a new session.
 CODE_GUIDE.md              Explains each source folder and how the pipeline fits together.
 CODE_NOTES.md              List of risky or odd places in the code, found while adding comments. Code was not changed for them.
 facts.md                   Short facts for the data section. [OLD] Written for the 250-ticket v2 stage (says 250 tickets, "human-style review"). Needs updating to v4 before use.
-requirements.txt           Python packages. Note: openpyxl (for the Excel scripts) is not listed (see CODE_NOTES.md).
+requirements.txt           Python packages (fastembed and openpyxl added 19 Dec 2026; versions are not pinned).
 .env                       API keys. Do NOT share or commit.
 .gitignore                 Files git must skip.
 archive_old_data.ps1       [ONE-OFF] Moved superseded data into data\archive\ (dry run with -DryRun). Already run.
@@ -97,6 +98,9 @@ agent_eval_final_v2_dev_v0.json, agent_eval_final_v3_dev_v0.json   [OLD] Evaluat
 agent_runs\final_v2_dev_*.jsonl, agent_runs\final_v3_dev_*_cachedrun.jsonl   [OLD] Agent runs on v2 and v3. Not used in the report.
 llm_cache\                 Cached model calls. An interrupted run continues from here. Do not delete during a run.
 usage_YYYY-MM-DD.json      Daily request counters read by the budget limiter. Keep.
+demo_audit_log.jsonl       [GIT-IGNORED] Audit log of the demo (rounds, approvals, queue entries, reviews, feedback). Redacted ticket text only. Created by the app.
+paired_tests_*.txt/.json   [CURRENT after you run paired_tests.py] Paired significance tests.
+bad_resolves_*.csv/.txt    [CURRENT after you run list_bad_resolves.py] Wrong resolves for manual re-check.
 runs\                      [EMPTY]
 
 =====================================================================
@@ -114,6 +118,8 @@ show_detail.py             Prints full detail of those cases -> experiments\dev_
 sensitivity_dev.py         Re-scores dev with label-wrong tickets excluded -> experiments\sensitivity_dev_v0.*
 sensitivity_test.py        Same for test, after the single test run; reads configs\label_exclusions_test.json -> experiments\sensitivity_test_v0.*
 report_facts_dev.py        Prints the facts quoted in Chapter 6 (confidence counts, c2 and c3 threshold sweeps). Read-only, no API calls.
+paired_tests.py            Paired significance tests between conditions (exact McNemar and paired bootstrap) on a stored run -> experiments\paired_tests_*.txt/.json. Read-only.
+list_bad_resolves.py       Lists the tickets where a condition (default c4) resolved wrongly, with blank columns for a manual re-check -> experiments\bad_resolves_*.csv/.txt. Read-only.
 README.md                  Notes on this folder.
 
 src\generation\   (ticket and benchmark building)
@@ -147,12 +153,14 @@ patch_llm_limits.py        [ONE-OFF] Applied the limits patch to llm.py.
 sample.py                  [ONE-OFF] Scratch test of another provider's API (reads SARVAM_API_KEY). Not used by the project (confirm before removing).
 
 src\app\
-app.py                     Streamlit demo: live ticket box, replay of stored tickets, saved results. Run: streamlit run src/app/app.py
+app.py                     Streamlit demo: live ticket box (with multi-turn questions and approval of tool calls), replay of stored tickets, saved results, human review queue. Run: streamlit run src/app/app.py
+hitl.py                    Logic for the demo's multi-turn and human-in-the-loop steps and the audit log (no Streamlit, no model calls).
 
 src\guardrails\, src\tools\   [EMPTY] Placeholders. Guardrails and tools live in src\agent\.
 src\**\__pycache__\        Generated automatically. Safe to ignore.
 
-notebooks\, reports\figures\, reports\thesis\, tests\   Not inspected / empty placeholders.
+notebooks\, reports\figures\, reports\thesis\   Not inspected / empty placeholders.
+tests\test_hitl.py         Plain tests for src\app\hitl.py. Run: python tests/test_hitl.py
 
 =====================================================================
 ORDER OF USE (from the script docstrings)

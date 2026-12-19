@@ -5,3 +5,4 @@ data/tickets/external/
 __pycache__/
 *.pyc
 .venv/
+experiments/demo_audit_log.jsonl

@@ -1,10 +1,13 @@
 pyyaml
 pandas
+numpy
 rank_bm25
 faiss-cpu
+fastembed
 sentence-transformers
 scikit-learn
 fastapi
 streamlit
 openai
 anthropic
+openpyxl
